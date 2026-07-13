@@ -1,0 +1,756 @@
+<template>
+    <div class="home_page">
+        <div v-if="contribData.length" class="contrib_section animate-fade-in">
+            <div class="contrib_header">
+                <span class="contrib_title">{{ contribRange }}</span>
+                <span v-if="stats.commits !== '-'" class="contrib_total">{{ stats.commits }} contributions</span>
+            </div>
+            <div class="contrib_grid">
+                <div v-for="(row, y) in contribData" :key="y" class="contrib_row">
+                    <div v-for="(day, x) in row" :key="`${x}-${y}`" class="contrib_cell"
+                        :class="{ 'contrib-active': day.count > 0 }" :style="{
+                            background: getContribColor(day.count),
+                            animationDelay: `${(y * cols + x) * (1000 / totalCells)}ms`
+                        }" :title="getCellTitle(day)"></div>
+                </div>
+            </div>
+            <div class="contrib_legend">
+                <span class="legend_label">Less</span>
+                <div class="legend_cell" style="background: #f0f4f8"></div>
+                <div class="legend_cell" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)"></div>
+                <div class="legend_cell" style="background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%)"></div>
+                <div class="legend_cell" style="background: linear-gradient(135deg, #34d399 0%, #10b981 100%)"></div>
+                <div class="legend_cell" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%)"></div>
+                <span class="legend_label">More</span>
+            </div>
+        </div>
+
+        <div v-if="statsLoaded" class="stats_section">
+            <div v-for="(item, index) in statItems" :key="item.label" class="stat_card"
+                :style="{ animationDelay: `${index * 0.15}s` }">
+                <div class="stat_icon" :style="{ background: item.bgColor }">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" :stroke="item.color" stroke-width="2">
+                        <path v-if="item.icon === 'commits'"
+                            d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+                        <path v-else-if="item.icon === 'repos'"
+                            d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                        <polygon v-else-if="item.icon === 'stars'"
+                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                        <path v-else-if="item.icon === 'forks'"
+                            d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z" />
+                    </svg>
+                </div>
+                <div class="stat_info">
+                    <span class="stat_num">{{ item.value }}</span>
+                    <span class="stat_label">{{ item.label }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="languageStats.length" class="language_section">
+            <div v-for="(lang, index) in languageStats" :key="lang.name" class="language_bar_item"
+                :style="{ animationDelay: `${index * 0.1}s` }">
+                <div class="language_bar_header">
+                    <div class="language_color" :style="{ backgroundColor: lang.color }"></div>
+                    <span class="language_name">{{ lang.name }}</span>
+                    <span class="language_percent">{{ lang.percent }}%</span>
+                </div>
+                <div class="language_bar_bg">
+                    <div class="language_bar" :style="{ width: (lang.percent / maxPercent * 100) + '%', backgroundColor: lang.color }">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { ref, onMounted, computed, watch } from 'vue'
+
+const stats = ref({
+    commits: '-',
+    repos: '-',
+    stars: '-',
+    forks: '-'
+})
+
+const animatedStats = ref({
+    commits: 0,
+    repos: 0,
+    stars: 0,
+    forks: 0
+})
+
+const contribData = ref([])
+const languageStats = ref([])
+const contribLoaded = ref(false)
+const statsLoaded = ref(false)
+const contribRange = ref('')
+
+const cols = computed(() => {
+    return contribData.value[0] ? contribData.value[0].length : 53
+})
+
+const rows = computed(() => {
+    return contribData.value.length
+})
+
+const totalCells = computed(() => {
+    return cols.value * rows.value
+})
+
+const maxPercent = computed(() => {
+    if (languageStats.value.length === 0) return 0
+    return Math.max(...languageStats.value.map(lang => lang.percent))
+})
+
+const statItems = computed(() => [
+    { label: 'Commits', value: animatedStats.value.commits, icon: 'commits', color: '#09d4b6', bgColor: 'rgba(9, 212, 182, 0.1)' },
+    { label: 'Repositories', value: animatedStats.value.repos, icon: 'repos', color: '#6366f1', bgColor: 'rgba(99, 102, 241, 0.1)' },
+    { label: 'Stars', value: animatedStats.value.stars, icon: 'stars', color: '#fbbf24', bgColor: 'rgba(251, 191, 36, 0.1)' },
+    { label: 'Forks', value: animatedStats.value.forks, icon: 'forks', color: '#3b82f6', bgColor: 'rgba(59, 130, 246, 0.1)' }
+])
+
+const animateNumber = (target, key, endValue) => {
+    if (endValue === '-' || endValue === 0) {
+        animatedStats.value[key] = endValue
+        return
+    }
+
+    const startValue = 0
+    const duration = 1000
+    const startTime = performance.now()
+
+    const update = (currentTime) => {
+        const elapsed = currentTime - startTime
+        const progress = Math.min(elapsed / duration, 1)
+
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4)
+        animatedStats.value[key] = Math.floor(startValue + (endValue - startValue) * easeOutQuart)
+
+        if (progress < 1) {
+            requestAnimationFrame(update)
+        }
+    }
+
+    requestAnimationFrame(update)
+}
+
+watch(() => ({ ...stats.value }), (newStats) => {
+    if (newStats.commits !== '-' && newStats.repos !== '-' && newStats.stars !== '-' && newStats.forks !== '-') {
+        statsLoaded.value = true
+
+        setTimeout(() => {
+            animateNumber(animatedStats.value, 'commits', parseInt(newStats.commits))
+            animateNumber(animatedStats.value, 'repos', parseInt(newStats.repos))
+            animateNumber(animatedStats.value, 'stars', parseInt(newStats.stars))
+            animateNumber(animatedStats.value, 'forks', parseInt(newStats.forks))
+        }, 100)
+    }
+}, { deep: true })
+
+const getContribColor = (value) => {
+    const colors = [
+        '#f0f4f8',
+        'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+        'linear-gradient(135deg, #6ee7b7 0%, #34d399 100%)',
+        'linear-gradient(135deg, #34d399 0%, #10b981 100%)',
+        'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+    ]
+    return colors[Math.min(value, 4)] || colors[0]
+}
+
+const getCellTitle = (day) => {
+    if (!day || day.count === 0) return ''
+    const dateStr = day.date || ''
+    const count = day.count
+    if (count === 1) {
+        return `${dateStr}: 1 contribution`
+    }
+    return `${dateStr}: ${count} contributions`
+}
+
+const loadData = () => {
+    const cachedData = window.__githubData__
+    if (cachedData && cachedData.contribData && cachedData.languageStats) {
+        contribData.value = cachedData.contribData
+        languageStats.value = cachedData.languageStats
+        stats.value = cachedData.stats
+        contribRange.value = cachedData.contribRange
+        contribLoaded.value = true
+        return
+    }
+
+    fetch('https://worker.hugstars.top/api/github/HugStars/submit_record').then(res => res.json()).then(res => {
+        if (res.code !== 0) return setMockData()
+
+        const result = transformContributionData(res.data.contributionsCollection.contributionCalendar.weeks)
+        contribData.value = result.grid
+        contribRange.value = result.dateRange
+        contribLoaded.value = true
+
+        stats.value = {
+            commits: result.total,
+            repos: '-',
+            stars: '-',
+            forks: '-'
+        }
+
+        saveCache()
+    }).catch(err => {
+        console.log(err)
+        setMockData()
+    })
+
+    fetch('https://worker.hugstars.top/api/github/HugStars/code_detail').then(res => res.json()).then(res => {
+        if (res.code !== 0) return
+
+        const repos = res.data.repositories.nodes || []
+
+        let totalStars = 0
+        let totalForks = 0
+        const langMap = {}
+
+        repos.forEach(repo => {
+            totalStars += repo.stargazerCount || 0
+            totalForks += repo.forkCount || 0
+
+            const languages = repo.languages?.edges || []
+            languages.forEach(edge => {
+                const langName = edge.node.name
+                const size = edge.size
+                if (!langMap[langName]) {
+                    langMap[langName] = { size: 0, color: edge.node.color }
+                }
+                langMap[langName].size += size
+            })
+        })
+
+        const totalSize = Object.values(langMap).reduce((sum, lang) => sum + lang.size, 0)
+
+        languageStats.value = Object.entries(langMap)
+            .map(([name, data]) => ({
+                name,
+                size: data.size,
+                color: data.color,
+                percent: totalSize > 0 ? Math.round((data.size / totalSize) * 100) : 0
+            }))
+            .sort((a, b) => b.size - a.size)
+            .slice(0, 8)
+
+        stats.value = {
+            ...stats.value,
+            repos: repos.length,
+            stars: totalStars,
+            forks: totalForks
+        }
+
+        saveCache()
+    }).catch(err => {
+        console.log(err)
+    })
+}
+
+const saveCache = () => {
+    window.__githubData__ = {
+        contribData: contribData.value,
+        languageStats: languageStats.value,
+        stats: stats.value,
+        contribRange: contribRange.value
+    }
+}
+
+onMounted(() => {
+    loadData()
+})
+
+
+function transformContributionData(weeks) {
+    const allDays = [];
+    weeks.forEach(week => {
+        week.contributionDays.forEach(day => {
+            allDays.push({
+                date: day.date,
+                count: day.contributionCount
+            });
+        });
+    });
+
+    allDays.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    const dateRange = allDays.length > 0
+        ? `${allDays[0].date} - ${allDays[allDays.length - 1].date}`
+        : '';
+
+    const weeklyGrid = [];
+    for (let i = 0; i < allDays.length; i += 7) {
+        weeklyGrid.push(allDays.slice(i, i + 7));
+    }
+
+    const grid = [];
+    for (let day = 0; day < 7; day++) {
+        const row = [];
+        for (let week = 0; week < weeklyGrid.length; week++) {
+            const dayData = weeklyGrid[week][day];
+            row.push(dayData || { date: '', count: 0 });
+        }
+        grid.push(row);
+    }
+
+    const total = allDays.reduce((sum, d) => sum + d.count, 0);
+    const max = allDays.length > 0 ? Math.max(...allDays.map(d => d.count)) : 0;
+    const average = allDays.length > 0 ? parseFloat((total / allDays.length).toFixed(2)) : 0;
+    const daysWithContributions = allDays.filter(d => d.count > 0).length;
+    const zeroDays = allDays.filter(d => d.count === 0).length;
+
+    return {
+        total: total,
+        daily: allDays,
+        grid: grid,
+        dateRange: dateRange,
+        stats: {
+            max: max,
+            average: average,
+            daysWithContributions: daysWithContributions,
+            zeroDays: zeroDays,
+            totalDays: allDays.length
+        }
+    };
+}
+
+function setMockData() {
+    const mockData = []
+    const today = new Date()
+    for (let i = 0; i < 7; i++) {
+        const row = []
+        for (let j = 0; j < 53; j++) {
+            const date = new Date(today)
+            date.setDate(date.getDate() - (52 - j) * 7 - (6 - i))
+            const dateStr = date.toISOString().split('T')[0]
+            row.push({ date: dateStr, count: Math.floor(Math.random() * 5) })
+        }
+        mockData.push(row)
+    }
+    contribData.value = mockData
+    contribRange.value = '2025-01-01 - 2025-12-31'
+    contribLoaded.value = true
+    stats.value = {
+        commits: '-',
+        repos: '-',
+        stars: '-',
+        forks: '-'
+    }
+}
+</script>
+
+<style scoped>
+.home_page {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.contrib_section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #ffffff;
+    padding: 16px;
+    border-radius: var(--radius_card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    animation: slideUpFadeIn 0.5s ease;
+}
+
+@keyframes slideUpFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.contrib_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+}
+
+.contrib_title {
+    font-size: 13px;
+    color: var(--text_light);
+    font-weight: 500;
+}
+
+.contrib_total {
+    font-size: 13px;
+    color: var(--text_secondary);
+    font-weight: 500;
+}
+
+.contrib_grid {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.contrib_row {
+    display: flex;
+    gap: 3px;
+}
+
+.contrib_cell {
+    flex: 1;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    opacity: 0;
+    animation: fadeIn 0.15s ease forwards;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+}
+
+.contrib_cell:hover {
+    transform: scale(1.5);
+    box-shadow: 0 0 6px rgba(9, 212, 182, 0.4);
+    z-index: 1;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.contrib_legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 0 4px;
+}
+
+.legend_label {
+    font-size: 11px;
+    color: var(--text_light);
+}
+
+.legend_cell {
+    width: 4px;
+    height: 4px;
+    border-radius: 1px;
+}
+
+.stats_section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.stat_card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--bg_card);
+    border-radius: var(--radius_card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    transition: all 0.25s ease;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: statCardIn 0.4s ease forwards;
+}
+
+@keyframes statCardIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.stat_icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.stat_info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.stat_num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text_main);
+}
+
+.stat_label {
+    font-size: 12px;
+    color: var(--text_light);
+}
+
+.tech_section {
+    margin: 32px 0;
+}
+
+.section_title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text_main);
+    margin: 0 0 16px;
+}
+
+.tech_list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tech_tag {
+    padding: 6px 14px;
+    background: var(--bg_card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--text_secondary);
+    transition: all 0.25s ease;
+    cursor: default;
+}
+
+.tech_tag:hover {
+    background: var(--primary_light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.recent_section {
+    margin: 32px 0;
+}
+
+.section_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.view_all {
+    font-size: 13px;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.25s ease;
+}
+
+.view_all:hover {
+    color: var(--primary_pressed);
+}
+
+.project_list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.project_item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--bg_card);
+    border-radius: var(--radius_card);
+    border: 1px solid var(--border);
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+}
+
+.project_item:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow_hover);
+}
+
+.project_icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--primary_light);
+    border-radius: 8px;
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.project_icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.project_info {
+    flex: 1;
+    min-width: 0;
+}
+
+.project_title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text_main);
+    text-decoration: none;
+    transition: color 0.25s ease;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.project_title:hover {
+    color: var(--primary);
+}
+
+.project_desc {
+    font-size: 12px;
+    color: var(--text_light);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.project_tag {
+    padding: 4px 10px;
+    background: var(--primary_light);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 500;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.language_section {
+    background: var(--bg_card);
+    border-radius: var(--radius_card);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 16px;
+    animation: slideUpFadeIn 0.5s ease;
+}
+
+.language_bar_item {
+    margin-bottom: 14px;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: langItemIn 0.3s ease forwards;
+}
+
+@keyframes langItemIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.language_bar_item:last-child {
+    margin-bottom: 0;
+}
+
+.language_bar_header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.language_color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.language_name {
+    font-size: 13px;
+    color: var(--text_main);
+    font-weight: 500;
+    flex: 1;
+}
+
+.language_percent {
+    font-size: 13px;
+    color: var(--text_secondary);
+    font-weight: 600;
+    min-width: 40px;
+    text-align: right;
+}
+
+.language_bar_bg {
+    height: 8px;
+    background: var(--bg_main);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.language_bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+}
+
+@media screen and (max-width: 768px) {
+    .contrib_section {
+        padding: 12px;
+        min-height: 120px;
+    }
+
+    .stats_section {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .stat_card {
+        padding: 14px;
+    }
+
+    .stat_icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .stat_num {
+        font-size: 18px;
+    }
+
+    .project_item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .project_desc {
+        white-space: normal;
+        overflow: visible;
+    }
+}
+</style>

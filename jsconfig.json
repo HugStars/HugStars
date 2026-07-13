@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./page/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}
