@@ -36,13 +36,11 @@
                     </svg>
                     留言内容
                 </label>
-                <textarea v-model="form.message" class="form_textarea" rows="5" placeholder="请输入您想说的话..."
-                    required></textarea>
+                <textarea v-model="form.message" class="form_textarea" rows="5" placeholder="请输入您想说的话..." required></textarea>
             </div>
 
             <button type="submit" class="submit_btn" :disabled="isSubmitting">
-                <svg v-if="isSubmitting" class="loading_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="2">
+                <svg v-if="isSubmitting" class="loading_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="10" />
                 </svg>
                 {{ isSubmitting ? '提交中...' : '提交' }}
@@ -110,14 +108,14 @@ const handleSubmit = async () => {
     max-width: 100%;
     background: var(--bg_card);
     border-radius: var(--radius_card);
-    border: 1px solid var(--border);
-    padding: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 24px;
 }
 
 .form_desc {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--text_light);
-    margin: 0 0 24px;
+    margin: 0 0 20px;
 }
 
 .form_group {
@@ -128,10 +126,10 @@ const handleSubmit = async () => {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--text_main);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .form_label svg {
@@ -151,6 +149,7 @@ const handleSubmit = async () => {
     background: #ffffff;
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
     font-family: inherit;
+    resize: none;
 }
 
 .form_input:focus,
@@ -166,7 +165,6 @@ const handleSubmit = async () => {
 }
 
 .form_textarea {
-    resize: vertical;
     min-height: 100px;
 }
 

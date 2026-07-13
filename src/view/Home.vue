@@ -446,9 +446,9 @@ function setMockData() {
 }
 
 .legend_cell {
-    width: 4px;
-    height: 4px;
-    border-radius: 1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
 }
 
 .stats_section {
@@ -691,7 +691,7 @@ function setMockData() {
 }
 
 .language_name {
-    font-size: 13px;
+    font-size: 12px;
     color: var(--text_main);
     font-weight: 500;
     flex: 1;
@@ -706,9 +706,9 @@ function setMockData() {
 }
 
 .language_bar_bg {
-    height: 8px;
-    background: var(--bg_main);
-    border-radius: 4px;
+    height: 4px;
+    background: #f0f4f8;
+    border-radius: 2px;
     overflow: hidden;
 }
 
@@ -719,6 +719,11 @@ function setMockData() {
 }
 
 @media screen and (max-width: 768px) {
+    .legend_cell {
+        width: 5px;
+        height: 5px;
+    }
+
     .contrib_section {
         padding: 12px;
         min-height: 120px;
