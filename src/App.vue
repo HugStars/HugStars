@@ -1,7 +1,8 @@
 <template>
     <nav class="app_nav">
         <div class="nav_inner">
-            <button v-for="item in navItems" :key="item.path" :class="['nav_btn', { active: currentPath === item.path }]" @click="navigate(item.path)">
+            <button v-for="item in navItems" :key="item.path"
+                :class="['nav_btn', { active: currentPath === item.path }]" @click="navigate(item.path)">
                 {{ item.name }}
             </button>
         </div>
@@ -18,13 +19,9 @@
     </div>
 
     <footer class="app_footer">
-        <div class="footer_left">
-            <p>加载耗时: {{ loadTime }}ms</p>
-            <p>访问量：{{ visitCount }}</p>
-        </div>
-        <div class="footer_right">
-            <p>© HugStars</p>
-        </div>
+        <p>© HugStars</p>
+        <p>加载耗时: {{ loadTime }}ms</p>
+        <p v-if="visitCount">访问量：{{ visitCount }}</p>
     </footer>
 </template>
 
@@ -37,17 +34,17 @@ const route = useRoute()
 const router = useRouter()
 const currentPath = ref('/')
 const loadTime = performance.now().toFixed(2)
-const visitCount = ref('-')
+const visitCount = ref('')
 
 const navItems = [
     { name: '首页', path: '/' },
     { name: '项目', path: '/project' },
     { name: '网站', path: '/website' },
-    { name: '联系', path: '/contact' },
+    // { name: '联系', path: '/contact' },
 ]
 
 function navigate(path) {
-    router.push(path)
+    router.replace(path)
 }
 
 onMounted(() => {
@@ -66,10 +63,10 @@ watch(() => route.path, (newPath) => { currentPath.value = newPath })
     --primary_hover: #06b692;
     --primary_light: rgba(9, 212, 182, 0.08);
     --bg_main: #f9f9f9;
-    --bg_card: #ffffff;
+    --bg_card: #fff;
     --text_main: #1a1a1a;
-    --text_secondary: #666666;
-    --text_light: #999999;
+    --text_secondary: #666;
+    --text_light: #94a3b8;
     --border: #ececec;
     --shadow_hover: 0 4px 16px rgba(9, 212, 182, 0.12);
     --radius_card: 12px;
@@ -77,53 +74,73 @@ watch(() => route.path, (newPath) => { currentPath.value = newPath })
 }
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 }
-html,
-body,
-#app {
+
+body {
     height: 100%;
-    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
     background: var(--bg_main);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
 ::-webkit-scrollbar {
     width: 4px;
     height: 4px;
 }
+
 ::-webkit-scrollbar-track {
     background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-    background: #ddd;
     border-radius: 3px;
+    background: #ddd;
+}
+
+.message_box {
+    position: fixed;
+    top: -60px;
+    right: 50%;
+    transform: translateX(50%);
+    max-width: 300px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    font-size: 14px;
+    z-index: 9999;
+    transition: all 0.2s;
+}
+
+.message_box.show {
+    top: 40px;
 }
 
 .app_nav {
     position: fixed;
+    z-index: 1000;
     top: 0;
-    left: 0;
     right: 0;
-    height: 60px;
+    left: 0;
     display: flex;
+    height: 60px;
     align-items: center;
     justify-content: center;
-    z-index: 1000;
     background: rgba(249, 249, 249, 0.85);
     backdrop-filter: blur(12px);
 }
 
 .nav_inner {
+    display: flex;
     width: 100%;
     max-width: 1000px;
-    display: flex;
+    padding: 0 24px;
     align-items: center;
     justify-content: flex-end;
-    padding: 0 24px;
 }
 
 .nav_btn {
@@ -132,49 +149,51 @@ body,
     border: none;
     background: transparent;
     color: var(--text_secondary);
+    font-family: inherit;
     font-size: 15px;
     font-weight: 500;
-    cursor: pointer;
     transition: color 0.2s;
-    font-family: inherit;
+    cursor: pointer;
 }
 
 .nav_btn:hover,
 .nav_btn.active {
     color: var(--primary);
 }
+
 .nav_btn.active {
     font-weight: 600;
 }
+
 .nav_btn.active::after {
-    content: "";
     position: absolute;
     bottom: 0;
     left: 50%;
-    transform: translateX(-50%);
     width: 30px;
     height: 2px;
-    background: var(--primary);
     border-radius: 1px;
+    background: var(--primary);
+    transform: translateX(-50%);
+    content: "";
 }
 
 .app_body {
     display: flex;
-    padding-top: 60px;
-    height: 100%;
     max-width: 1000px;
+    height: 100%;
     margin: 0 auto;
+    padding-top: 60px;
 }
 
 .app_sidebar {
     position: fixed;
-    left: 50%;
     top: 60px;
-    transform: translateX(calc(-50% - 370px));
+    left: 50%;
     width: 240px;
-    padding: 24px 16px;
     height: calc(100vh - 60px);
     overflow-y: auto;
+    padding: 24px 16px;
+    transform: translateX(calc(-50% - 370px));
 }
 
 .app_content {
@@ -184,19 +203,20 @@ body,
     padding-bottom: 80px;
 }
 
-@media screen and (max-width: 1050px) {
+@media screen and (max-width:1050px) {
     .app_body {
         max-width: 100%;
     }
+
     .app_sidebar {
         position: relative;
-        left: auto;
         top: auto;
-        transform: none;
+        left: auto;
         width: 240px;
         height: fit-content;
         flex-shrink: 0;
         padding: 20px;
+        transform: none;
     }
 
     .app_content {
@@ -204,29 +224,33 @@ body,
     }
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width:768px) {
     .app_body {
         flex-direction: column;
     }
+
     .app_sidebar {
         width: 100%;
-        padding: 16px;
         height: fit-content;
+        padding: 16px;
     }
+
     .app_content {
         margin-left: 0;
         padding: 20px 20px 80px;
     }
+
     .nav_inner {
         padding: 0 16px;
     }
+
     .nav_btn {
         padding: 8px 16px;
         font-size: 14px;
     }
 }
 
-@media screen and (max-width: 480px) {
+@media screen and (max-width:480px) {
     .nav_btn {
         padding: 6px 12px;
         font-size: 13px;
@@ -235,40 +259,19 @@ body,
 
 .app_footer {
     position: fixed;
+    z-index: 100;
+    right: 0;
     bottom: 0;
     left: 0;
-    right: 0;
     display: flex;
+    gap: 12px;
+    padding: 20px 24px;
     align-items: center;
-    justify-content: space-between;
-    padding: 16px 24px;
-    background: rgba(249, 249, 249, 0.85);
-    backdrop-filter: blur(12px);
+    justify-content: center;
     border-top: 1px solid var(--border);
-    z-index: 100;
-}
-
-.footer_left {
-    display: flex;
-    gap: 24px;
-}
-.footer_left p,
-.footer_right p {
-    font-size: 12px;
+    background: #ffffff99;
     color: var(--text_light);
-    margin: 0;
-}
-
-@media screen and (max-width: 768px) {
-    .app_footer {
-        padding: 12px 16px;
-    }
-    .footer_left {
-        gap: 12px;
-    }
-    .footer_left p,
-    .footer_right p {
-        font-size: 11px;
-    }
+    backdrop-filter: blur(12px);
+    font-size: 12px;
 }
 </style>

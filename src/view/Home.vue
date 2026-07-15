@@ -8,10 +8,10 @@
             <div class="contrib_grid">
                 <div v-for="(row, y) in contribData" :key="y" class="contrib_row">
                     <div v-for="(day, x) in row" :key="`${x}-${y}`" class="contrib_cell"
-                        :class="{ 'contrib-active': day.count > 0 }" :style="{
-                            background: getContribColor(day.count),
-                            animationDelay: `${(y * cols + x) * (1000 / totalCells)}ms`
-                        }" :title="getCellTitle(day)"></div>
+                        :class="{ 'contrib-active': day.count > 0, 'empty': !day.date }"
+                        :style="{ background: getContribColor(day.count), animationDelay: `${(y * cols + x) * (1000 / totalCells)}ms` }"
+                        :title="getCellTitle(day)" @mouseenter="() => console.log(day)">
+                    </div>
                 </div>
             </div>
             <div class="contrib_legend">
@@ -56,7 +56,8 @@
                     <span class="language_percent">{{ lang.percent }}%</span>
                 </div>
                 <div class="language_bar_bg">
-                    <div class="language_bar" :style="{ width: (lang.percent / maxPercent * 100) + '%', backgroundColor: lang.color }">
+                    <div class="language_bar"
+                        :style="{ width: (lang.percent / maxPercent * 100) + '%', backgroundColor: lang.color }">
                     </div>
                 </div>
             </div>
@@ -161,12 +162,11 @@ const getContribColor = (value) => {
 }
 
 const getCellTitle = (day) => {
-    if (!day || day.count === 0) return ''
     const dateStr = day.date || ''
+    if (!day || day.count === 0) return dateStr
+
     const count = day.count
-    if (count === 1) {
-        return `${dateStr}: 1 contribution`
-    }
+    if (count === 1) return `${dateStr}: 1 contribution`
     return `${dateStr}: ${count} contributions`
 }
 
@@ -414,10 +414,9 @@ function setMockData() {
     cursor: pointer;
 }
 
-.contrib_cell:hover {
-    transform: scale(1.5);
-    box-shadow: 0 0 6px rgba(9, 212, 182, 0.4);
-    z-index: 1;
+.contrib_cell.empty {
+    background: none !important;
+    pointer-events: none;
 }
 
 @keyframes fadeIn {

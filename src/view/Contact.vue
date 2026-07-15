@@ -2,50 +2,49 @@
     <div class="contact_page">
         <p class="form_desc">有任何问题或建议，欢迎随时联系我！</p>
 
-        <form @submit.prevent="handleSubmit">
-            <div class="form_group">
-                <label class="form_label">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                    </svg>
-                    姓名
-                </label>
-                <input v-model="form.name" type="text" class="form_input" placeholder="请输入您的姓名" required />
-            </div>
-
-            <div class="form_group">
-                <label class="form_label">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                        <polyline points="22,6 12,13 2,6" />
-                    </svg>
-                    邮箱
-                </label>
-                <input v-model="form.email" type="email" class="form_input" placeholder="请输入您的邮箱" required />
-            </div>
-
-            <div class="form_group">
-                <label class="form_label">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <line x1="16" y1="13" x2="8" y2="13" />
-                        <line x1="16" y1="17" x2="8" y2="17" />
-                        <polyline points="10 9 9 9 8 9" />
-                    </svg>
-                    留言内容
-                </label>
-                <textarea v-model="form.message" class="form_textarea" rows="5" placeholder="请输入您想说的话..." required></textarea>
-            </div>
-
-            <button type="submit" class="submit_btn" :disabled="isSubmitting">
-                <svg v-if="isSubmitting" class="loading_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10" />
+        <div class="form_group">
+            <label class="form_label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
                 </svg>
-                {{ isSubmitting ? '提交中...' : '提交' }}
-            </button>
-        </form>
+                昵称
+            </label>
+            <input v-model="form.name" type="text" class="form_input" placeholder="请输入昵称" />
+        </div>
+
+        <div class="form_group">
+            <label class="form_label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                </svg>
+                邮箱
+            </label>
+            <input v-model="form.email" type="email" class="form_input" placeholder="请输入您的邮箱" />
+        </div>
+
+        <div class="form_group">
+            <label class="form_label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                </svg>
+                留言内容
+            </label>
+            <textarea v-model="form.message" class="form_textarea" rows="5" placeholder="请输入留言"></textarea>
+        </div>
+
+        <button type="submit" class="submit_btn" :disabled="isSubmitting" @click="handleSubmit">
+            <svg v-if="isSubmitting" class="loading_icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+            </svg>
+            {{ isSubmitting ? '提交中...' : '提交' }}
+        </button>
 
         <div v-if="submitSuccess" class="success_message">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -58,6 +57,7 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
+import { Message } from '@/use/message'
 
 const form = reactive({
     name: '',
@@ -68,38 +68,48 @@ const form = reactive({
 const isSubmitting = ref(false)
 const submitSuccess = ref(false)
 
-const handleSubmit = async () => {
+async function handleSubmit() {
+    if (!form.name || !form.email || !form.message) return Message('请填写完整信息')
+
     isSubmitting.value = true
 
     try {
-        const response = await fetch('http://127.0.0.1:8787/api/contact', {
+        // const response = await fetch('https://worker.hugstars.top/msg/weixin', {
+        const response = await fetch('http://localhost:8787/msg/weixin', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(form)
+            body: JSON.stringify({
+                from: "web_hugstars.top",
+                data: SharpEncode(form)
+            })
         })
 
         const res = await response.json()
 
-        if (res.code === 0) {
-            submitSuccess.value = true
-            form.name = ''
-            form.email = ''
-            form.message = ''
+        if (res.code !== 0) return Message(res.message || '提交失败，请稍后重试')
+        submitSuccess.value = true
+        form.name = ''
+        form.email = ''
+        form.message = ''
 
-            setTimeout(() => {
-                submitSuccess.value = false
-            }, 3000)
-        } else {
-            alert(res.message || '提交失败，请稍后重试')
-        }
+        setTimeout(() => {
+            submitSuccess.value = false
+        }, 3000)
     } catch (error) {
         console.log(error)
-        alert('网络错误，请稍后重试')
+        Message('网络错误，请稍后重试')
     } finally {
         isSubmitting.value = false
     }
+}
+
+function SharpEncode(data) {
+    const chars = [...JSON.stringify(data)]
+    return chars.map(c =>
+        String.fromCodePoint(c.codePointAt(0) + 3)
+    ).join('')
 }
 </script>
 
