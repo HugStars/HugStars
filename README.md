@@ -1,4 +1,4 @@
-[![Personal 3D Metrics](./profile-3d-contrib/profile-green-animate.svg)](https://github.com/HugStars)
+<!-- [![Personal 3D Metrics](./profile-3d-contrib/profile-green-animate.svg)](https://github.com/HugStars) -->
 
 [![HugStars GitHub Stats](https://github-readme-stats-hugstars-projects.vercel.app/api?username=HugStars&count_private=true&show_icons=true&include_all_commits=false&hide_title=true&locale=cn&card_width=495)](https://github.com/HugStars)
 

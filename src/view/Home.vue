@@ -1,26 +1,43 @@
 <template>
     <div class="home_page">
-        <div v-if="contribData.length" class="contrib_section animate-fade-in">
-            <div class="contrib_header">
-                <span class="contrib_title">{{ contribRange }}</span>
-                <span v-if="stats.commits !== '-'" class="contrib_total">{{ stats.commits }} contributions</span>
+        <div v-if="codeTimeData.length" class="heatmap_section animate-fade-in">
+            <div class="heatmap_header">
+                <span class="heatmap_title">{{ codeTimeRange }}</span>
+                <span class="heatmap_total">{{ formatTotalHours(codeTimeTotal) }} hours</span>
             </div>
-            <div class="contrib_grid">
-                <div v-for="(row, y) in contribData" :key="y" class="contrib_row">
-                    <div v-for="(day, x) in row" :key="`${x}-${y}`" class="contrib_cell"
-                        :class="{ 'contrib-active': day.count > 0, 'empty': !day.date }"
-                        :style="{ background: getContribColor(day.count), animationDelay: `${(y * cols + x) * (1000 / totalCells)}ms` }"
-                        :title="getCellTitle(day)" @mouseenter="() => console.log(day)">
+            <div class="heatmap_grid">
+                <div v-for="(row, y) in codeTimeData" :key="y" class="heatmap_row">
+                    <div v-for="(day, x) in row" :key="`${x}-${y}`" class="heatmap_cell" :class="{ 'empty': !day.date }"
+                        :style="{ background: getCodeTimeColor(day.hours), animationDelay: `${(y * codeTimeCols + x) * (1000 / codeTimeTotalCells)}ms` }"
+                        :title="getCodeTimeCellTitle(day)">
                     </div>
                 </div>
             </div>
-            <div class="contrib_legend">
+            <div class="heatmap_legend">
                 <span class="legend_label">Less</span>
-                <div class="legend_cell" style="background: #f0f4f8"></div>
-                <div class="legend_cell" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)"></div>
-                <div class="legend_cell" style="background: linear-gradient(135deg, #6ee7b7 0%, #34d399 100%)"></div>
-                <div class="legend_cell" style="background: linear-gradient(135deg, #34d399 0%, #10b981 100%)"></div>
-                <div class="legend_cell" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%)"></div>
+                <div v-for="(color, index) in codeTimeLegendColors" :key="index" class="legend_cell"
+                    :style="{ background: color }"></div>
+                <span class="legend_label">More</span>
+            </div>
+        </div>
+
+        <div v-if="contribData.length" class="heatmap_section animate-fade-in">
+            <div class="heatmap_header">
+                <span class="heatmap_title">{{ contribRange }}</span>
+                <span v-if="stats.commits !== '-'" class="heatmap_total">{{ stats.commits }} contributions</span>
+            </div>
+            <div class="heatmap_grid">
+                <div v-for="(row, y) in contribData" :key="y" class="heatmap_row">
+                    <div v-for="(day, x) in row" :key="`${x}-${y}`" class="heatmap_cell" :class="{ 'empty': !day.date }"
+                        :style="{ background: getContribColor(day.count), animationDelay: `${(y * cols + x) * (1000 / totalCells)}ms` }"
+                        :title="getCellTitle(day)">
+                    </div>
+                </div>
+            </div>
+            <div class="heatmap_legend">
+                <span class="legend_label">Less</span>
+                <div v-for="(color, index) in contribLegendColors" :key="index" class="legend_cell"
+                    :style="{ background: color }"></div>
                 <span class="legend_label">More</span>
             </div>
         </div>
@@ -84,20 +101,43 @@ const animatedStats = ref({
 
 const contribData = ref([])
 const languageStats = ref([])
-const contribLoaded = ref(false)
 const statsLoaded = ref(false)
 const contribRange = ref('')
+
+const codeTimeData = ref([])
+const codeTimeRange = ref('')
+const codeTimeTotal = ref(0)
+
+const contribColors = [
+    '#f0f4f8',
+    'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
+    'linear-gradient(135deg, #6ee7b7 0%, #34d399 100%)',
+    'linear-gradient(135deg, #34d399 0%, #10b981 100%)',
+    'linear-gradient(135deg, #10b981 0%, #059669 100%)'
+]
+
+const codeTimeColors = [
+    '#f0f4f8',
+    'linear-gradient(135deg, #dbeafe 0%, #7dd3fc 100%)',
+    'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)',
+    'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
+    'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)'
+]
 
 const cols = computed(() => {
     return contribData.value[0] ? contribData.value[0].length : 53
 })
 
-const rows = computed(() => {
-    return contribData.value.length
+const totalCells = computed(() => {
+    return cols.value * 7
 })
 
-const totalCells = computed(() => {
-    return cols.value * rows.value
+const codeTimeCols = computed(() => {
+    return codeTimeData.value[0] ? codeTimeData.value[0].length : 53
+})
+
+const codeTimeTotalCells = computed(() => {
+    return codeTimeCols.value * 7
 })
 
 const maxPercent = computed(() => {
@@ -112,7 +152,10 @@ const statItems = computed(() => [
     { label: 'Forks', value: animatedStats.value.forks, icon: 'forks', color: '#3b82f6', bgColor: 'rgba(59, 130, 246, 0.1)' }
 ])
 
-const animateNumber = (target, key, endValue) => {
+const contribLegendColors = computed(() => contribColors)
+const codeTimeLegendColors = computed(() => codeTimeColors)
+
+function animateNumber(target, key, endValue) {
     if (endValue === '-' || endValue === 0) {
         animatedStats.value[key] = endValue
         return
@@ -125,69 +168,125 @@ const animateNumber = (target, key, endValue) => {
     const update = (currentTime) => {
         const elapsed = currentTime - startTime
         const progress = Math.min(elapsed / duration, 1)
-
         const easeOutQuart = 1 - Math.pow(1 - progress, 4)
-        animatedStats.value[key] = Math.floor(startValue + (endValue - startValue) * easeOutQuart)
+        const currentValue = Math.round(startValue + (endValue - startValue) * easeOutQuart)
+        animatedStats.value[key] = currentValue
 
-        if (progress < 1) {
-            requestAnimationFrame(update)
-        }
+        if (progress >= 1) return animatedStats.value[key] = endValue
+
+        requestAnimationFrame(update)
     }
 
     requestAnimationFrame(update)
 }
 
 watch(() => ({ ...stats.value }), (newStats) => {
-    if (newStats.commits !== '-' && newStats.repos !== '-' && newStats.stars !== '-' && newStats.forks !== '-') {
-        statsLoaded.value = true
+    if (newStats.commits === '-' || newStats.repos === '-' || newStats.stars === '-' || newStats.forks === '-') return
+    if (statsLoaded.value) return
 
-        setTimeout(() => {
-            animateNumber(animatedStats.value, 'commits', parseInt(newStats.commits))
-            animateNumber(animatedStats.value, 'repos', parseInt(newStats.repos))
-            animateNumber(animatedStats.value, 'stars', parseInt(newStats.stars))
-            animateNumber(animatedStats.value, 'forks', parseInt(newStats.forks))
-        }, 100)
-    }
+    statsLoaded.value = true
+
+    setTimeout(() => {
+        animateNumber(animatedStats.value, 'commits', parseInt(newStats.commits))
+        animateNumber(animatedStats.value, 'repos', parseInt(newStats.repos))
+        animateNumber(animatedStats.value, 'stars', parseInt(newStats.stars))
+        animateNumber(animatedStats.value, 'forks', parseInt(newStats.forks))
+    }, 100)
 }, { deep: true })
 
-const getContribColor = (value) => {
-    const colors = [
-        '#f0f4f8',
-        'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
-        'linear-gradient(135deg, #6ee7b7 0%, #34d399 100%)',
-        'linear-gradient(135deg, #34d399 0%, #10b981 100%)',
-        'linear-gradient(135deg, #10b981 0%, #059669 100%)'
-    ]
-    return colors[Math.min(value, 4)] || colors[0]
+onMounted(() => {
+    loadData()
+})
+
+function getContribColor(value) {
+    return contribColors[Math.min(value, 4)] || contribColors[0]
 }
 
-const getCellTitle = (day) => {
+function getCodeTimeColor(hours) {
+    if (hours === 0) return codeTimeColors[0]
+    if (hours < 2) return codeTimeColors[1]
+    if (hours < 4) return codeTimeColors[2]
+    if (hours < 6) return codeTimeColors[3]
+    return codeTimeColors[4]
+}
+
+function getCellTitle(day) {
     const dateStr = day.date || ''
     if (!day || day.count === 0) return dateStr
-
-    const count = day.count
-    if (count === 1) return `${dateStr}: 1 contribution`
-    return `${dateStr}: ${count} contributions`
+    return `${dateStr}: ${day.count} ${day.count === 1 ? 'contribution' : 'contributions'}`
 }
 
-const loadData = () => {
+function getCodeTimeCellTitle(day) {
+    const dateStr = day.date || ''
+    if (!day || day.hours === 0) return dateStr
+    return `${dateStr}: ${day.hours.toFixed(1)} hours`
+}
+
+function formatTotalHours(total) {
+    return total.toFixed(1)
+}
+
+function transformHeatmapData(days, valueKey) {
+    const allDays = days.map(day => ({
+        date: day.date,
+        [valueKey]: day[valueKey]
+    }))
+
+    allDays.sort((a, b) => new Date(a.date) - new Date(b.date))
+
+    const dateRange = allDays.length > 0
+        ? `${allDays[0].date} - ${allDays[allDays.length - 1].date}`
+        : ''
+
+    const weeklyGrid = []
+    for (let i = 0; i < allDays.length; i += 7) {
+        weeklyGrid.push(allDays.slice(i, i + 7))
+    }
+
+    const grid = []
+    for (let day = 0; day < 7; day++) {
+        const row = []
+        for (let week = 0; week < weeklyGrid.length; week++) {
+            const dayData = weeklyGrid[week][day]
+            row.push(dayData || { date: '', [valueKey]: 0 })
+        }
+        grid.push(row)
+    }
+
+    const total = allDays.reduce((sum, d) => sum + d[valueKey], 0)
+
+    return {
+        total,
+        grid,
+        dateRange
+    }
+}
+
+function loadData() {
     const cachedData = window.__githubData__
     if (cachedData && cachedData.contribData && cachedData.languageStats) {
         contribData.value = cachedData.contribData
         languageStats.value = cachedData.languageStats
         stats.value = cachedData.stats
         contribRange.value = cachedData.contribRange
-        contribLoaded.value = true
+
+        if (cachedData.codeTimeData) {
+            codeTimeData.value = cachedData.codeTimeData
+            codeTimeRange.value = cachedData.codeTimeRange
+            codeTimeTotal.value = cachedData.codeTimeTotal
+        }
+
         return
     }
 
+    fetchWakatimeData()
+
     fetch('https://worker.hugstars.top/api/github/HugStars/submit_record').then(res => res.json()).then(res => {
-        if (res.code !== 0) return setMockData()
+        if (res.code !== 0) return
 
         const result = transformContributionData(res.data.contributionsCollection.contributionCalendar.weeks)
         contribData.value = result.grid
         contribRange.value = result.dateRange
-        contribLoaded.value = true
 
         stats.value = {
             commits: result.total,
@@ -197,16 +296,12 @@ const loadData = () => {
         }
 
         saveCache()
-    }).catch(err => {
-        console.log(err)
-        setMockData()
-    })
+    }).catch(err => console.log(err))
 
     fetch('https://worker.hugstars.top/api/github/HugStars/code_detail').then(res => res.json()).then(res => {
         if (res.code !== 0) return
 
         const repos = res.data.repositories.nodes || []
-
         let totalStars = 0
         let totalForks = 0
         const langMap = {}
@@ -246,99 +341,96 @@ const loadData = () => {
         }
 
         saveCache()
-    }).catch(err => {
-        console.log(err)
-    })
+    }).catch(err => console.log(err))
 }
 
-const saveCache = () => {
-    window.__githubData__ = {
-        contribData: contribData.value,
-        languageStats: languageStats.value,
-        stats: stats.value,
-        contribRange: contribRange.value
-    }
+function fetchWakatimeData() {
+    fetch('https://worker.hugstars.top/proxy?proxyUrl=https://wakatime.com/api/v1/users/@HugStars/insights/days/public')
+        .then(res => res.json())
+        .then(res => {
+            if (!res.data || !res.data.days) return
+
+            const allDays = res.data.days.map(day => ({
+                date: day.date,
+                hours: Math.round((day.total / 3600) * 10) / 10
+            }))
+
+            allDays.sort((a, b) => new Date(a.date) - new Date(b.date))
+
+            codeTimeRange.value = allDays.length > 0
+                ? `${allDays[0].date} - ${allDays[allDays.length - 1].date}`
+                : ''
+
+            const weeklyGrid = []
+            for (let i = 0; i < allDays.length; i += 7) {
+                weeklyGrid.push(allDays.slice(i, i + 7))
+            }
+
+            const grid = []
+            for (let day = 0; day < 7; day++) {
+                const row = []
+                for (let week = 0; week < weeklyGrid.length; week++) {
+                    const dayData = weeklyGrid[week][day]
+                    row.push(dayData || { date: '', hours: 0 })
+                }
+                grid.push(row)
+            }
+
+            codeTimeData.value = grid
+            codeTimeTotal.value = allDays.reduce((sum, d) => sum + d.hours, 0)
+
+            saveCache()
+        })
+        .catch(err => console.log(err))
 }
-
-onMounted(() => {
-    loadData()
-})
-
 
 function transformContributionData(weeks) {
-    const allDays = [];
+    const allDays = []
     weeks.forEach(week => {
         week.contributionDays.forEach(day => {
             allDays.push({
                 date: day.date,
                 count: day.contributionCount
-            });
-        });
-    });
+            })
+        })
+    })
 
-    allDays.sort((a, b) => new Date(a.date) - new Date(b.date));
+    allDays.sort((a, b) => new Date(a.date) - new Date(b.date))
 
     const dateRange = allDays.length > 0
         ? `${allDays[0].date} - ${allDays[allDays.length - 1].date}`
-        : '';
+        : ''
 
-    const weeklyGrid = [];
+    const weeklyGrid = []
     for (let i = 0; i < allDays.length; i += 7) {
-        weeklyGrid.push(allDays.slice(i, i + 7));
+        weeklyGrid.push(allDays.slice(i, i + 7))
     }
 
-    const grid = [];
+    const grid = []
     for (let day = 0; day < 7; day++) {
-        const row = [];
+        const row = []
         for (let week = 0; week < weeklyGrid.length; week++) {
-            const dayData = weeklyGrid[week][day];
-            row.push(dayData || { date: '', count: 0 });
+            const dayData = weeklyGrid[week][day]
+            row.push(dayData || { date: '', count: 0 })
         }
-        grid.push(row);
+        grid.push(row)
     }
 
-    const total = allDays.reduce((sum, d) => sum + d.count, 0);
-    const max = allDays.length > 0 ? Math.max(...allDays.map(d => d.count)) : 0;
-    const average = allDays.length > 0 ? parseFloat((total / allDays.length).toFixed(2)) : 0;
-    const daysWithContributions = allDays.filter(d => d.count > 0).length;
-    const zeroDays = allDays.filter(d => d.count === 0).length;
+    const total = allDays.reduce((sum, d) => sum + d.count, 0)
 
-    return {
-        total: total,
-        daily: allDays,
-        grid: grid,
-        dateRange: dateRange,
-        stats: {
-            max: max,
-            average: average,
-            daysWithContributions: daysWithContributions,
-            zeroDays: zeroDays,
-            totalDays: allDays.length
-        }
-    };
+    return { total, grid, dateRange }
 }
 
-function setMockData() {
-    const mockData = []
-    const today = new Date()
-    for (let i = 0; i < 7; i++) {
-        const row = []
-        for (let j = 0; j < 53; j++) {
-            const date = new Date(today)
-            date.setDate(date.getDate() - (52 - j) * 7 - (6 - i))
-            const dateStr = date.toISOString().split('T')[0]
-            row.push({ date: dateStr, count: Math.floor(Math.random() * 5) })
-        }
-        mockData.push(row)
-    }
-    contribData.value = mockData
-    contribRange.value = '2025-01-01 - 2025-12-31'
-    contribLoaded.value = true
-    stats.value = {
-        commits: '-',
-        repos: '-',
-        stars: '-',
-        forks: '-'
+function saveCache() {
+    window.__githubData__ = {
+        contribData: contribData.value,
+        languageStats: languageStats.value,
+        stats: stats.value,
+        contribRange: contribRange.value,
+        codeTimeData: codeTimeData.value,
+        codeTimeRange: codeTimeRange.value,
+        codeTimeTotal: codeTimeTotal.value,
+        animated: statsLoaded.value
     }
 }
 </script>
@@ -351,7 +443,7 @@ function setMockData() {
     gap: 20px;
 }
 
-.contrib_section {
+.heatmap_section {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -360,6 +452,25 @@ function setMockData() {
     border-radius: var(--radius_card);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     animation: slideUpFadeIn 0.5s ease;
+}
+
+.slide-down-enter-active {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slide-down-enter-from {
+    opacity: 0;
+    transform: translateY(-20px);
+    max-height: 0;
+    padding: 0 16px;
+    margin-bottom: 0;
+}
+
+.slide-down-enter-to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+    padding: 16px;
 }
 
 @keyframes slideUpFadeIn {
@@ -374,37 +485,37 @@ function setMockData() {
     }
 }
 
-.contrib_header {
+.heatmap_header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 0 4px;
 }
 
-.contrib_title {
+.heatmap_title {
     font-size: 13px;
     color: var(--text_light);
     font-weight: 500;
 }
 
-.contrib_total {
+.heatmap_total {
     font-size: 13px;
     color: var(--text_secondary);
     font-weight: 500;
 }
 
-.contrib_grid {
+.heatmap_grid {
     display: flex;
     flex-direction: column;
     gap: 3px;
 }
 
-.contrib_row {
+.heatmap_row {
     display: flex;
     gap: 3px;
 }
 
-.contrib_cell {
+.heatmap_cell {
     flex: 1;
     aspect-ratio: 1 / 1;
     border-radius: 50%;
@@ -414,7 +525,7 @@ function setMockData() {
     cursor: pointer;
 }
 
-.contrib_cell.empty {
+.heatmap_cell.empty {
     background: none !important;
     pointer-events: none;
 }
@@ -431,7 +542,7 @@ function setMockData() {
     }
 }
 
-.contrib_legend {
+.heatmap_legend {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -507,141 +618,6 @@ function setMockData() {
 .stat_label {
     font-size: 12px;
     color: var(--text_light);
-}
-
-.tech_section {
-    margin: 32px 0;
-}
-
-.section_title {
-    font-size: 20px;
-    font-weight: 600;
-    color: var(--text_main);
-    margin: 0 0 16px;
-}
-
-.tech_list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.tech_tag {
-    padding: 6px 14px;
-    background: var(--bg_card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    font-size: 13px;
-    color: var(--text_secondary);
-    transition: all 0.25s ease;
-    cursor: default;
-}
-
-.tech_tag:hover {
-    background: var(--primary_light);
-    border-color: var(--primary);
-    color: var(--primary);
-}
-
-.recent_section {
-    margin: 32px 0;
-}
-
-.section_header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-}
-
-.view_all {
-    font-size: 13px;
-    color: var(--primary);
-    text-decoration: none;
-    font-weight: 500;
-    transition: color 0.25s ease;
-}
-
-.view_all:hover {
-    color: var(--primary_pressed);
-}
-
-.project_list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.project_item {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 16px;
-    background: var(--bg_card);
-    border-radius: var(--radius_card);
-    border: 1px solid var(--border);
-    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-    cursor: pointer;
-}
-
-.project_item:hover {
-    border-color: var(--primary);
-    box-shadow: var(--shadow_hover);
-}
-
-.project_icon {
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--primary_light);
-    border-radius: 8px;
-    color: var(--primary);
-    flex-shrink: 0;
-}
-
-.project_icon svg {
-    width: 18px;
-    height: 18px;
-}
-
-.project_info {
-    flex: 1;
-    min-width: 0;
-}
-
-.project_title {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text_main);
-    text-decoration: none;
-    transition: color 0.25s ease;
-    display: block;
-    margin-bottom: 3px;
-}
-
-.project_title:hover {
-    color: var(--primary);
-}
-
-.project_desc {
-    font-size: 12px;
-    color: var(--text_light);
-    margin: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.project_tag {
-    padding: 4px 10px;
-    background: var(--primary_light);
-    color: var(--primary);
-    font-size: 11px;
-    font-weight: 500;
-    border-radius: 12px;
-    flex-shrink: 0;
 }
 
 .language_section {
@@ -723,7 +699,7 @@ function setMockData() {
         height: 5px;
     }
 
-    .contrib_section {
+    .heatmap_section {
         padding: 12px;
         min-height: 120px;
     }
@@ -744,17 +720,6 @@ function setMockData() {
 
     .stat_num {
         font-size: 18px;
-    }
-
-    .project_item {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-
-    .project_desc {
-        white-space: normal;
-        overflow: visible;
     }
 }
 </style>
