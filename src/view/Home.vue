@@ -694,6 +694,10 @@ function saveCache() {
 }
 
 @media screen and (max-width: 768px) {
+    .heatmap_row {
+        gap: 1px;
+    }
+
     .legend_cell {
         width: 5px;
         height: 5px;

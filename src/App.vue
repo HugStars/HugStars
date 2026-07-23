@@ -265,7 +265,7 @@ body {
     left: 0;
     display: flex;
     gap: 12px;
-    padding: 20px 24px;
+    padding: 12px 24px;
     align-items: center;
     justify-content: center;
     border-top: 1px solid var(--border);
