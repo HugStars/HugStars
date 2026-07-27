@@ -120,6 +120,16 @@ body {
     top: 40px;
 }
 
+.message_box.success {
+    background: #E6FBF8;
+    color: var(--primary);
+}
+
+.message_box.error {
+    background: #F6E1E1;
+    color: #ff5c5c;
+}
+
 .app_nav {
     position: fixed;
     z-index: 1000;

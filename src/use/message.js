@@ -1,6 +1,7 @@
-export function Message(msg) {
+export function Message(msg, type) {
+    console.log(type)
     let box = document.createElement('div')
-    box.className = 'message_box'
+    box.className = `message_box ${type || ''}`
 
     box.innerText = msg
     document.body.appendChild(box)

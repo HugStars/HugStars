@@ -45,13 +45,6 @@
             </svg>
             {{ isSubmitting ? '提交中...' : '提交' }}
         </button>
-
-        <div v-if="submitSuccess" class="success_message">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <span>感谢您的留言！我会尽快回复您。</span>
-        </div>
     </div>
 </template>
 
@@ -66,10 +59,10 @@ const form = reactive({
 })
 
 const isSubmitting = ref(false)
-const submitSuccess = ref(false)
 
 async function handleSubmit() {
     if (!form.name || !form.email || !form.message) return Message('请填写完整信息')
+    if (!/^[a-zA-Z0-9_-]+@[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)+$/.test(form.email)) return Message('请填写正确的邮箱')
 
     isSubmitting.value = true
 
@@ -89,14 +82,11 @@ async function handleSubmit() {
         const res = await response.json()
 
         if (res.code !== 0) return Message(res.message || '提交失败，请稍后重试')
-        submitSuccess.value = true
         form.name = ''
         form.email = ''
         form.message = ''
 
-        setTimeout(() => {
-            submitSuccess.value = false
-        }, 3000)
+        Message('提交成功', 'success')
     } catch (error) {
         console.log(error)
         Message('网络错误，请稍后重试')
@@ -151,7 +141,7 @@ function SharpEncode(data) {
 .form_input,
 .form_textarea {
     width: 100%;
-    padding: 12px 16px;
+    padding: 8px 16px;
     border: 1px solid var(--border);
     border-radius: var(--radius_btn);
     font-size: 14px;
@@ -160,6 +150,7 @@ function SharpEncode(data) {
     transition: border-color 0.25s ease, box-shadow 0.25s ease;
     font-family: inherit;
     resize: none;
+    margin-top: 6px;
 }
 
 .form_input:focus,
@@ -180,7 +171,7 @@ function SharpEncode(data) {
 
 .submit_btn {
     width: 100%;
-    padding: 14px;
+    padding: 10px 14px;
     background: var(--primary);
     color: #ffffff;
     border: none;
