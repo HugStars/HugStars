@@ -86,7 +86,7 @@ async function handleSubmit() {
         localStorage.setItem('contact:email', form.email)
         form.message = ''
 
-        Message('提交成功', 'success')
+        Message('提交成功')
     } catch (error) {
         console.log(error)
         Message('网络错误，请稍后重试')
