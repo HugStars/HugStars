@@ -53,8 +53,8 @@ import { ref, reactive } from 'vue'
 import { Message } from '@/use/message'
 
 const form = reactive({
-    name: '',
-    email: '',
+    name: localStorage.getItem('contact:name') || '',
+    email: localStorage.getItem('contact:email') || '',
     message: ''
 })
 
@@ -67,8 +67,7 @@ async function handleSubmit() {
     isSubmitting.value = true
 
     try {
-        // const response = await fetch('https://worker.hugstars.top/msg/weixin', {
-        const response = await fetch('http://localhost:8787/msg/weixin', {
+        const response = await fetch('https://worker.hugstars.top/msg/weixin', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -82,8 +81,9 @@ async function handleSubmit() {
         const res = await response.json()
 
         if (res.code !== 0) return Message(res.message || '提交失败，请稍后重试')
-        form.name = ''
-        form.email = ''
+
+        localStorage.setItem('contact:name', form.name)
+        localStorage.setItem('contact:email', form.email)
         form.message = ''
 
         Message('提交成功', 'success')

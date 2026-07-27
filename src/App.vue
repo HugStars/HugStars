@@ -40,7 +40,7 @@ const navItems = [
     { name: '首页', path: '/' },
     { name: '项目', path: '/project' },
     { name: '网站', path: '/website' },
-    // { name: '联系', path: '/contact' },
+    { name: '联系', path: '/contact' },
 ]
 
 function navigate(path) {
