@@ -41,20 +41,42 @@
                 <span class="legend_label">More</span>
             </div>
         </div>
-
         <div v-if="statsLoaded" class="stats_section">
             <div v-for="(item, index) in statItems" :key="item.label" class="stat_card"
                 :style="{ animationDelay: `${index * 0.15}s` }">
                 <div class="stat_icon" :style="{ background: item.bgColor }">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" :stroke="item.color" stroke-width="2">
-                        <path v-if="item.icon === 'commits'"
-                            d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                        <path v-else-if="item.icon === 'repos'"
-                            d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-                        <polygon v-else-if="item.icon === 'stars'"
-                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                        <path v-else-if="item.icon === 'forks'"
-                            d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z" />
+                        <!-- 提交（Commit）：圆形节点 + 连接线，更符合 Git 提交记录风格 -->
+                        <g v-if="item.icon === 'commits'">
+                            <circle cx="12" cy="12" r="3" />
+                            <line x1="12" y1="3" x2="12" y2="9" />
+                            <line x1="12" y1="15" x2="12" y2="21" />
+                            <line x1="3" y1="12" x2="9" y2="12" />
+                            <line x1="15" y1="12" x2="21" y2="12" />
+                        </g>
+
+                        <!-- 仓库（Repos）：经典文件夹图标，代表代码仓库 -->
+                        <g v-else-if="item.icon === 'repos'">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                            <line x1="12" y1="11" x2="12" y2="17" />
+                            <polyline points="9 14 12 17 15 14" />
+                        </g>
+
+                        <!-- Star（收藏）：与 GitHub Star 图标风格一致 -->
+                        <polygon v-else-if="item.icon === 'stars'" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+
+                        <!-- 复刻（Forks）：分支结构，清晰表示代码分叉 -->
+                        <g v-else-if="item.icon === 'forks'">
+                            <line x1="12" y1="20" x2="12" y2="14" />
+                            <line x1="4" y1="20" x2="4" y2="10" />
+                            <line x1="20" y1="20" x2="20" y2="10" />
+                            <circle cx="12" cy="21" r="1.5" />
+                            <circle cx="4" cy="21" r="1.5" />
+                            <circle cx="20" cy="21" r="1.5" />
+                            <circle cx="4" cy="8" r="1.5" />
+                            <circle cx="20" cy="8" r="1.5" />
+                            <path d="M4 10v-2h16v2" />
+                        </g>
                     </svg>
                 </div>
                 <div class="stat_info">
@@ -288,13 +310,6 @@ function loadData() {
         contribData.value = result.grid
         contribRange.value = result.dateRange
 
-        stats.value = {
-            commits: result.total,
-            repos: '-',
-            stars: '-',
-            forks: '-'
-        }
-
         saveCache()
     }).catch(err => console.log(err))
 
@@ -302,13 +317,16 @@ function loadData() {
         if (res.code !== 0) return
 
         const repos = res.data.repositories.nodes || []
+        let totalCommits = 0
         let totalStars = 0
         let totalForks = 0
         const langMap = {}
 
         repos.forEach(repo => {
-            totalStars += repo.stargazerCount || 0
-            totalForks += repo.forkCount || 0
+            totalCommits += repo.defaultBranchRef.target.history.totalCount
+            totalStars += repo.stargazerCount
+            totalForks += repo.forkCount
+
 
             const languages = repo.languages?.edges || []
             languages.forEach(edge => {
@@ -323,19 +341,16 @@ function loadData() {
 
         const totalSize = Object.values(langMap).reduce((sum, lang) => sum + lang.size, 0)
 
-        languageStats.value = Object.entries(langMap)
-            .map(([name, data]) => ({
-                name,
-                size: data.size,
-                color: data.color,
-                percent: totalSize > 0 ? Math.round((data.size / totalSize) * 100) : 0
-            }))
-            .sort((a, b) => b.size - a.size)
-            .slice(0, 8)
+        languageStats.value = Object.entries(langMap).map(([name, data]) => ({
+            name,
+            size: data.size,
+            color: data.color,
+            percent: totalSize > 0 ? Math.round((data.size / totalSize) * 100) : 0
+        })).sort((a, b) => b.size - a.size).slice(0, 8)
 
         stats.value = {
-            ...stats.value,
             repos: repos.length,
+            commits: totalCommits,
             stars: totalStars,
             forks: totalForks
         }
