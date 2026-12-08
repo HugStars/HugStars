@@ -1,25 +1,28 @@
 <template>
     <div class="website_page">
         <div class="website_grid">
-            <div class="website_card" v-for="(website, index) in websiteList" :key="website.id" :style="{ animationDelay: `${index * 0.1}s` }">
+            <article v-for="(website, index) in websiteList" :key="website.id" class="website_card card"
+                :style="{ animationDelay: `${index * 0.1}s` }">
                 <div class="card_top">
                     <div class="card_icon">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                             <circle cx="12" cy="12" r="10" />
                             <line x1="2" y1="12" x2="22" y2="12" />
-                            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10" />
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10" />
                         </svg>
                     </div>
                     <div class="card_info">
-                        <a :href="website.url" target="_blank" rel="noopener noreferrer" class="website_name">{{ website.title }}</a>
-                        <span class="website_tag">{{ website.subtitle }}</span>
+                        <a :href="website.url" target="_blank" rel="noopener noreferrer" class="website_name">
+                            {{ website.title }}
+                        </a>
+                        <span class="website_tag">{{ website.subtitle || '网站' }}</span>
                     </div>
                 </div>
 
-                <p class="website_desc">{{ website.info }}</p>
+                <p class="website_desc">{{ website.info || '暂无简介' }}</p>
 
                 <div class="card_bottom">
-                    <p class="website_domain">{{ website.url }}</p>
+                    <span class="website_domain">{{ formatDomain(website.url) }}</span>
                     <a :href="website.url" target="_blank" rel="noopener noreferrer" class="visit_btn">
                         访问
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -28,13 +31,17 @@
                         </svg>
                     </a>
                 </div>
-            </div>
+            </article>
         </div>
     </div>
 </template>
 
 <script setup>
 import { websiteList } from '@/data/websites.js'
+
+function formatDomain(url) {
+    return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+}
 </script>
 
 <style scoped>
@@ -43,26 +50,24 @@ import { websiteList } from '@/data/websites.js'
 }
 
 .website_grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
 }
 
 .website_card {
-    flex: 1;
-    min-width: 300px;
-    max-width: calc(50% - 10px);
-    background: var(--bg_card);
-    border-radius: var(--radius_card);
-    padding: 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    transition: all 0.25s;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    opacity: 0;
-    transform: translateY(20px);
-    animation: cardFadeIn 0.5s ease forwards;
+    gap: 14px;
+    height: 100%;
+    padding: 20px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: cardFadeIn 0.5s ease backwards;
+}
+
+.website_card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow_card_hover);
 }
 
 @keyframes cardFadeIn {
@@ -70,6 +75,7 @@ import { websiteList } from '@/data/websites.js'
         opacity: 0;
         transform: translateY(20px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -80,6 +86,7 @@ import { websiteList } from '@/data/websites.js'
     display: flex;
     align-items: flex-start;
     gap: 12px;
+    min-width: 0;
 }
 
 .card_icon {
@@ -93,6 +100,7 @@ import { websiteList } from '@/data/websites.js'
     color: var(--primary);
     flex-shrink: 0;
 }
+
 .card_icon svg {
     width: 22px;
     height: 22px;
@@ -101,16 +109,20 @@ import { websiteList } from '@/data/websites.js'
 .card_info {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
+    min-width: 0;
 }
 
 .website_name {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
+    line-height: 1.3;
     color: var(--text_main);
     text-decoration: none;
+    overflow-wrap: anywhere;
     transition: color 0.25s;
 }
+
 .website_name:hover {
     color: var(--primary);
 }
@@ -119,16 +131,19 @@ import { websiteList } from '@/data/websites.js'
     color: var(--primary);
     font-size: 12px;
     font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .website_desc {
-    height: 39px;
-    font-size: 13px;
-    color: var(--text_secondary);
-    line-height: 1.5;
+    flex: 1;
+    min-height: 42px;
     margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text_secondary);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -137,31 +152,39 @@ import { websiteList } from '@/data/websites.js'
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
 }
 
 .website_domain {
-    font-size: 13px;
-    color: var(--text_light);
+    min-width: 0;
     margin: 0;
+    font-size: 12px;
+    color: var(--text_light);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .visit_btn {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 12px;
+    gap: 5px;
+    padding: 8px 14px;
     background: var(--primary);
     color: #ffffff;
     border-radius: var(--radius_btn);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
+    line-height: 1.2;
     text-decoration: none;
-    transition: background-color 0.25s;
+    transition: background-color 0.25s ease;
 }
 
 .visit_btn:hover {
     background: var(--primary_hover);
 }
+
 .visit_btn svg {
     width: 14px;
     height: 14px;
@@ -169,16 +192,13 @@ import { websiteList } from '@/data/websites.js'
 
 @media screen and (max-width: 600px) {
     .website_grid {
-        flex-direction: column;
-        gap: 16px;
+        grid-template-columns: 1fr;
+        gap: 12px;
     }
+
     .website_card {
-        min-width: 100%;
-        max-width: 100%;
-        gap: 10px;
-    }
-    .card_top {
-        align-items: center;
+        padding: 16px;
+        gap: 12px;
     }
 }
 </style>
