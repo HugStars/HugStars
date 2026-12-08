@@ -40,3 +40,4 @@ __screenshots__/
 
 # dist
 .wrangler
+.vscode/private-folder-alias.json
