@@ -1,5 +1,23 @@
 export const projectList = [
     {
+        name: 'WashUI',
+        link: '',
+        github: 'https://github.com/HugStars/WashUI',
+        npm: 'wash-ui',
+        npmSince: '2026-11-01',
+        subtitle: 'Vue 3 设计系统',
+        info: 'WashUI 前端设计系统：设计变量、Vue 组件、布局、Toast、路由与工具。'
+    },
+    {
+        name: 'vue-mock-vars',
+        link: '',
+        github: 'https://github.com/HugStars/vue-mock-vars',
+        npm: 'vue-mock-vars',
+        npmSince: '2026-06-01',
+        subtitle: 'Vue Mock 变量插件',
+        info: '一个在 Vue 中 mock 变量的插件，用于在 Vue 文件中生成动态的 mock 数据。'
+    },
+    {
         name: 'Web KeyBoard',
         link: 'https://keyboard.hugstars.top',
         github: 'https://github.com/HugStars/Web_Keyboard',
