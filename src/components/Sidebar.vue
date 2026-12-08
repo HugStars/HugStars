@@ -32,16 +32,15 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 
 const status = ref('')
 
-onMounted(() => {
-    fetch('https://worker.hugstars.top/api/my_status').then(res => res.json()).then(data => {
-        if (!data.code === 0) return
-        status.value = data.data.time_form_now + ' ' + data.data.exe_name
-    }).catch(() => { })
-})
+// 状态与访问量互不依赖，进入页面时立即发起
+fetch('https://worker.hugstars.top/api/my_status').then(res => res.json()).then(data => {
+    if (data.code !== 0) return
+    status.value = data.data.time_form_now + ' ' + data.data.exe_name
+}).catch(() => { })
 </script>
 
 <style scoped>
