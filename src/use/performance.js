@@ -1,5 +1,9 @@
 const t = performance.timing
-const log = (type, time) => console.log(`%c ${type} %c ${time < 0 ? '-' : time}`, 'color: #8b72f7', 'color: #00BCD4')
+
+function log(type, time) {
+    if (time < 0) time = '-'
+    setTimeout((() => console.log.bind(console, `%c ${type} %c ${time}`, 'color: #8b72f7', 'color: #00BCD4'))())
+}
 
 log("DNS解析", t.domainLookupEnd - t.domainLookupStart)
 log("TCP连接", t.connectEnd - t.connectStart)
