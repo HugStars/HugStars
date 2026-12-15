@@ -203,7 +203,7 @@ function SharpEncode(data) {
     padding: 11px 14px;
     border: 1px solid var(--border_input);
     border-radius: var(--radius_btn);
-    background: #ffffff;
+    background: var(--bg_input);
     font-family: inherit;
     font-size: 14px;
     color: var(--text_main);
@@ -214,7 +214,7 @@ function SharpEncode(data) {
 .form_textarea:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(9, 212, 182, 0.12);
+    box-shadow: 0 0 0 3px var(--focus_ring);
 }
 
 .form_input::placeholder,

@@ -162,6 +162,7 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount, onActivated, onDeactivated, computed, watch, nextTick } from 'vue'
+import { usePageTheme } from '@/use/theme'
 
 const GITHUB_USER = 'HugStars'
 const API_BASE = 'https://worker.hugstars.top'
@@ -239,7 +240,9 @@ let statsTimer = null
 let statsAnimationToken = 0
 let lastTouchMoveTime = 0
 
-const contribColors = [
+const { theme } = usePageTheme()
+
+const LIGHT_CONTRIB_COLORS = [
     '#f0f4f8',
     'linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%)',
     'linear-gradient(135deg, #6ee7b7 0%, #34d399 100%)',
@@ -247,13 +250,32 @@ const contribColors = [
     'linear-gradient(135deg, #10b981 0%, #059669 100%)'
 ]
 
-const codeTimeColors = [
+const DARK_CONTRIB_COLORS = [
+    '#252b2b',
+    'linear-gradient(135deg, #14532d 0%, #166534 100%)',
+    'linear-gradient(135deg, #166534 0%, #15803d 100%)',
+    'linear-gradient(135deg, #15803d 0%, #16a34a 100%)',
+    'linear-gradient(135deg, #16a34a 0%, #22c55e 100%)'
+]
+
+const LIGHT_CODE_TIME_COLORS = [
     '#f0f4f8',
     'linear-gradient(135deg, #dbeafe 0%, #7dd3fc 100%)',
     'linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%)',
     'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
     'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)'
 ]
+
+const DARK_CODE_TIME_COLORS = [
+    '#252a30',
+    'linear-gradient(135deg, #0c4a6e 0%, #075985 100%)',
+    'linear-gradient(135deg, #075985 0%, #0284c7 100%)',
+    'linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%)',
+    'linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%)'
+]
+
+const contribColors = computed(() => theme.value === 'dark' ? DARK_CONTRIB_COLORS : LIGHT_CONTRIB_COLORS)
+const codeTimeColors = computed(() => theme.value === 'dark' ? DARK_CODE_TIME_COLORS : LIGHT_CODE_TIME_COLORS)
 
 const maxPercent = computed(() => {
     return Math.max(1, ...languageStats.value.map(lang => lang.percent))
@@ -599,15 +621,17 @@ onDeactivated(() => {
 })
 
 function getContribColor(value) {
-    return contribColors[Math.min(value, contribColors.length - 1)] || contribColors[0]
+    const colors = contribColors.value
+    return colors[Math.min(value, colors.length - 1)] || colors[0]
 }
 
 function getCodeTimeColor(hours) {
-    if (hours === 0) return codeTimeColors[0]
-    if (hours < 2) return codeTimeColors[1]
-    if (hours < 4) return codeTimeColors[2]
-    if (hours < 6) return codeTimeColors[3]
-    return codeTimeColors[4]
+    const colors = codeTimeColors.value
+    if (hours === 0) return colors[0]
+    if (hours < 2) return colors[1]
+    if (hours < 4) return colors[2]
+    if (hours < 6) return colors[3]
+    return colors[4]
 }
 
 function getCellTitle(day) {
@@ -820,15 +844,15 @@ function getCodeTimeCellTitle(day) {
     max-width: min(240px, calc(100vw - 40px));
     padding: 6px 10px;
     border-radius: 6px;
-    background: rgba(23, 23, 23, 0.92);
-    color: #ffffff;
+    background: var(--tooltip_bg);
+    color: var(--tooltip_text);
     font-size: 12px;
     line-height: 1.4;
     text-align: center;
     white-space: normal;
     pointer-events: none;
     transform: translate(-50%, -100%);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--tooltip_shadow);
 }
 
 .heatmap_legend {
@@ -987,7 +1011,7 @@ function getCodeTimeCellTitle(day) {
 
 .language_bar_bg {
     height: 4px;
-    background: #f0f4f8;
+    background: var(--bg_track);
     border-radius: 2px;
     overflow: hidden;
 }

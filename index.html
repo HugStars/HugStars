@@ -10,6 +10,12 @@
     <meta name="author" content="HugStars">
     <link rel="shortcut icon" href="/assets/icon.ico" type="image/x-icon">
     <script async src="https://hm.baidu.com/hm.js?efff0bbc60f9aa0e342cd4de39c4a569"></script>
+    <script>
+        try {
+            var dark = matchMedia('(prefers-color-scheme: dark)').matches
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        } catch (e) { }
+    </script>
     <title>𝑯𝒖𝒈𝑺𝒕𝒂𝒓𝒔</title>
 </head>
 

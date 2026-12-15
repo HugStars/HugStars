@@ -118,20 +118,59 @@ watch(() => route.path, async (newPath) => {
     --primary: #09d4b6;
     --primary_hover: #06b692;
     --primary_light: rgba(9, 212, 182, 0.08);
-    --bg_main: #eeeeee;
-    --bg_card: #f9f9f9;
-    --text_main: #1a1a1a;
-    --text_secondary: #666;
+    --bg_main: var(--wa_color_canvas);
+    --bg_card: var(--wa_color_surface);
+    --bg_input: #ffffff;
+    --bg_track: #f0f4f8;
+    --bg_nav: rgba(238, 238, 238, 0.56);
+    --text_main: var(--wa_color_text);
+    --text_secondary: var(--wa_color_text_muted);
     --text_light: #94a3b8;
     --border: #ececec;
     --border_input: #e2e2e2;
-    --border_card: #fff;
+    --border_card: var(--wa_color_border);
+    --border_nav: rgba(0, 0, 0, 0.06);
     --shadow_card: 0 2px 8px rgba(0, 0, 0, 0.04);
     --shadow_card_hover: 0 8px 24px rgba(0, 0, 0, 0.08);
     --bg_skeleton: #e9e9e9;
     --bg_skeleton_shine: #f7f7f7;
+    --scroll_thumb: #dddddd;
+    --tooltip_bg: rgba(23, 23, 23, 0.92);
+    --tooltip_text: #ffffff;
+    --tooltip_shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    --focus_ring: rgba(9, 212, 182, 0.12);
+    --message_bg: rgba(0, 0, 0, 0.8);
+    --message_text: #ffffff;
+    --message_success_bg: #e6fbf8;
+    --message_error_bg: #f6e1e1;
+    --danger: #ff5c5c;
     --radius_card: 12px;
     --radius_btn: 8px;
+}
+
+[data-theme='dark'] {
+    --primary_hover: #2bdcc2;
+    --primary_light: rgba(9, 212, 182, 0.14);
+    --bg_input: #2a2a2a;
+    --bg_track: #2a2a2a;
+    --bg_nav: rgba(20, 20, 20, 0.72);
+    --text_light: #8a94a6;
+    --border: #2c2c2c;
+    --border_input: #3a3a3a;
+    --border_nav: rgba(255, 255, 255, 0.08);
+    --shadow_card: 0 2px 8px rgba(0, 0, 0, 0.24);
+    --shadow_card_hover: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --bg_skeleton: #2a2a2a;
+    --bg_skeleton_shine: #343434;
+    --scroll_thumb: #3a3a3a;
+    --tooltip_bg: #edededf2;
+    --tooltip_text: #141414;
+    --tooltip_shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --focus_ring: rgba(9, 212, 182, 0.24);
+    --message_bg: rgba(0, 0, 0, 0.86);
+    --message_success_bg: rgba(9, 212, 182, 0.16);
+    --message_error_bg: rgba(255, 92, 92, 0.16);
+    --danger: #ff7875;
 }
 
 * {
@@ -166,7 +205,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
     border-radius: 3px;
-    background: #ddd;
+    background: var(--scroll_thumb);
 }
 
 .message_box {
@@ -177,8 +216,8 @@ body {
     max-width: 300px;
     padding: 10px 16px;
     border-radius: 12px;
-    background: rgba(0, 0, 0, 0.8);
-    color: white;
+    background: var(--message_bg);
+    color: var(--message_text);
     font-size: 14px;
     z-index: 9999;
     transition: all 0.2s;
@@ -189,13 +228,13 @@ body {
 }
 
 .message_box.success {
-    background: #E6FBF8;
+    background: var(--message_success_bg);
     color: var(--primary);
 }
 
 .message_box.error {
-    background: #F6E1E1;
-    color: #ff5c5c;
+    background: var(--message_error_bg);
+    color: var(--danger);
 }
 
 .app_nav {
@@ -213,7 +252,7 @@ body {
     align-items: center;
     justify-content: center;
     /* border-bottom: 1px solid rgba(0, 0, 0, 0.06); */
-    background: #eeeeee90;
+    background: var(--bg_nav);
     backdrop-filter: blur(12px);
 }
 
@@ -386,8 +425,8 @@ body {
     padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     align-items: center;
     justify-content: center;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    background: #eeeeee90;
+    border-top: 1px solid var(--border_nav);
+    background: var(--bg_nav);
     color: var(--text_light);
     backdrop-filter: blur(12px);
     font-size: 12px;
