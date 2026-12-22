@@ -6,38 +6,71 @@
             </div>
             <div class="profile_info">
                 <h2 class="profile_name">HugStars</h2>
-                <p class="profile_title">{{ status }}</p>
-                <p v-if="earphone" class="profile_earphone">
-                    <svg class="earphone_icon" viewBox="0 0 1024 1024">
-                        <path d="M245.312 448a266.688 266.688 0 1 1 533.376 0v59.84c-6.72 2.56-13.44 5.632-20.288 8.768l-3.584 1.6-2.816 1.28c-15.168 6.784-43.84 19.584-54.784 51.84-3.968 11.776-3.904 24.32-3.84 36.032V800.64c-0.064 11.648-0.128 24.192 3.84 35.968 10.88 32.32 39.616 45.12 54.784 51.84l2.752 1.28 3.648 1.664c15.488 7.04 30.08 13.76 45.312 14.976 16.896 1.408 34.112-2.24 48.96-10.624 13.568-7.552 23.68-19.968 33.984-32.512l2.496-3.008c3.712-4.48 8.32-9.792 13.248-15.552 8.96-10.432 19.264-22.4 27.712-33.408 14.016-18.304 28.032-40.256 34.944-65.728a157.376 157.376 0 0 0 0-83.072c-5.056-18.56-14.144-34.816-26.24-51.968a1089.92 1089.92 0 0 0-46.848-59.328l-0.768-0.96a308.224 308.224 0 0 1-3.392-4.16c-3.136-4.032-7.424-9.472-10.624-13.12a84.352 84.352 0 0 0-34.56-25.472v-59.52A330.688 330.688 0 0 0 181.376 448v59.968c-21.824 9.6-36.288 27.392-45.952 39.296l-2.56 3.072-0.768 0.96c-19.456 23.616-35.2 42.688-46.848 59.264-12.096 17.152-21.184 33.472-26.24 51.968a157.312 157.312 0 0 0 0 83.072c6.912 25.472 20.928 47.424 34.944 65.728 8.448 11.072 18.688 22.976 27.776 33.408 4.928 5.76 9.472 11.072 13.184 15.552l1.28 1.472c14.592 17.92 39.616 48.32 84.16 44.672 15.296-1.216 29.888-7.872 45.312-14.976l3.648-1.664 2.752-1.28c11.648-5.248 23.04-10.368 32.128-18.304 26.56-23.104 26.56-53.632 26.56-71.232V609.152c0-17.664 0-48.192-26.56-71.296-9.088-7.872-20.48-13.056-32.128-18.368l-2.752-1.28-3.584-1.6a345.792 345.792 0 0 0-20.352-8.768V448zM213.12 565.312h0.256c0.64 0 1.216 0 1.856 0.128 2.56 0.192 6.08 1.28 27.52 11.072 16.384 7.424 18.368 8.704 19.456 9.6 1.92 1.728 2.688 3.072 3.328 5.632 0.96 3.84 1.216 8.896 1.216 18.56v187.392c0 9.664-0.256 14.72-1.28 18.56a9.408 9.408 0 0 1-3.264 5.568c-1.088 0.96-3.072 2.24-19.456 9.664-21.44 9.792-24.96 10.88-27.52 11.072a16.448 16.448 0 0 1-12.224-3.392c-5.12-3.648-10.368-9.472-18.688-19.584-5.824-7.104-11.264-13.44-16.576-19.52a560.128 560.128 0 0 1-22.976-27.648c-11.904-15.68-20.288-29.888-24.064-43.712a93.312 93.312 0 0 1 0-49.408c2.304-8.448 6.912-17.856 16.832-31.936 10.176-14.336 24.32-31.616 44.8-56.448 8.96-10.88 14.336-17.28 20.032-21.568a16.832 16.832 0 0 1 10.752-4.032z m597.76 0c3.84 0 7.552 1.024 10.56 2.688 1.472 0.896 3.84 2.752 7.552 7.04 2.688 2.944 4.352 5.12 6.336 7.68 1.664 2.176 3.584 4.672 6.528 8.192 20.416 24.832 34.56 42.112 44.736 56.448 9.92 14.08 14.464 23.488 16.832 32 4.416 16.192 4.416 33.088 0 49.28-3.84 13.888-12.16 28.16-24.064 43.776-7.68 10.048-15.104 18.56-23.04 27.648-5.248 6.08-10.688 12.416-16.512 19.52-14.592 17.664-16.768 19.456-18.368 20.352a22.208 22.208 0 0 1-12.544 2.624c-2.56-0.192-6.08-1.28-27.52-11.072a112.704 112.704 0 0 1-18.688-9.6c-3.136-2.304-4.096-3.84-4.736-5.76a21.376 21.376 0 0 1-0.32-3.008 290.176 290.176 0 0 1-0.256-15.424V610.304c0-7.68 0-12.16 0.256-15.424a21.312 21.312 0 0 1 0.32-3.072c0.64-1.856 1.6-3.392 4.736-5.632 4.032-2.944 9.344-5.44 18.688-9.664 21.44-9.792 24.96-10.88 27.52-11.136a23.424 23.424 0 0 1 1.984 0z" fill="currentColor" />
-                    </svg>
-                    <span class="earphone_text">耳机 {{ earphone.battery }}%</span>
-                </p>
-                <p v-if="media && media.title" class="profile_media" :class="{ paused: media.playing === false }"
-                    :title="mediaTitle">
-                    <svg class="media_icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
-                    </svg>
-                    <span class="media_text">{{ mediaTitle }}</span>
-                </p>
+                <div class="profile_chips_collapse" :class="{ open: hasStatusItems }">
+                    <div class="profile_chips_inner">
+                        <div v-if="hasStatusItems" class="profile_chips">
+                            <p v-if="currentStatus" class="profile_chip">
+                                <DeviceIcon :name="currentStatus.icon" class="profile_chip_icon" />
+                                <span class="profile_chip_text">{{ currentStatus.text }}</span>
+                            </p>
+                            <p v-if="currentEarphone" class="profile_chip">
+                                <DeviceIcon name="earphone" class="profile_chip_icon" />
+                                <span class="profile_chip_text">耳机 {{ currentEarphone.data.battery }}%</span>
+                            </p>
+                            <p v-if="currentMedia" class="profile_chip"
+                                :class="{ paused: currentMedia.data.playing === false }" :title="currentMediaTitle">
+                                <DeviceIcon name="music" class="profile_chip_icon" />
+                                <span ref="mediaViewportRef" class="profile_chip_text media_viewport">
+                                    <span class="media_track" :class="{ scrolling: mediaScrolling }"
+                                        :style="{ '--media-duration': mediaDuration + 's' }">
+                                        <span ref="mediaContentRef" class="media_content">{{ currentMediaTitle }}</span>
+                                        <span v-if="mediaScrolling"
+                                            class="media_content media_content_clone">{{ currentMediaTitle }}</span>
+                                    </span>
+                                </span>
+                            </p>
+                            <p v-if="phoneBattery !== null" class="profile_chip">
+                                <DeviceIcon name="phone" class="profile_chip_icon" />
+                                <span class="profile_chip_text">手机 {{ phoneBattery }}%</span>
+                            </p>
+                            <p v-if="watchBattery !== null" class="profile_chip">
+                                <DeviceIcon name="watch" class="profile_chip_icon" />
+                                <span class="profile_chip_text">手表 {{ watchBattery }}%</span>
+                            </p>
+                            <p v-if="heartRate !== null" class="profile_chip heart_rate_chip">
+                                <DeviceIcon name="heart" class="profile_chip_icon" />
+                                <span class="profile_chip_text">心率 {{ heartRate }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
         <div class="menu_section" style="animation-delay: 100ms">
             <a href="https://github.com/HugStars" target="_blank" rel="noopener noreferrer" class="menu_item"
                 title="@HugStars">
-                <svg class="menu_icon" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                        d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                </svg>
+                <span class="menu_icon_box">
+                    <svg class="menu_icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                    </svg>
+                </span>
                 <span class="menu_text">@HugStars</span>
+                <svg class="menu_arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M7 17 17 7" />
+                    <path d="M8 7h9v9" />
+                </svg>
             </a>
 
             <div class="menu_item" title="super@hugstars.top">
-                <svg class="menu_icon" viewBox="0 0 24 24" fill="currentColor">
-                    <path
-                        d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-                </svg>
+                <span class="menu_icon_box">
+                    <svg class="menu_icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path
+                            d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                    </svg>
+                </span>
                 <span class="menu_text email">super@hugstars.top</span>
             </div>
         </div>
@@ -45,24 +78,212 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import DeviceIcon from './DeviceIcon.vue'
 
-const status = ref('')
-const earphone = ref(null)
-const media = ref(null)
+const statusData = ref(createEmptyStatus())
+const mediaViewportRef = ref(null)
+const mediaContentRef = ref(null)
+const mediaScrolling = ref(false)
+const mediaDuration = ref(12)
 
-const mediaTitle = computed(() => {
-    if (!media.value) return ''
-    return [media.value.title, media.value.artist].filter(Boolean).join(' - ')
+const MEDIA_TTL_MS = 30 * 60 * 1000
+const PHONE_TTL_MS = 60 * 60 * 1000
+const WATCH_TTL_MS = 60 * 60 * 1000
+const HEART_RATE_TTL_MS = 30 * 60 * 1000
+
+let serverOffset = 0
+let statusLoading = false
+let refreshTimer = null
+
+function serverNow() {
+    return Date.now() + serverOffset
+}
+
+function isFresh(item, ttl) {
+    const updatedAt = Number(item?.updated_at)
+    if (!Number.isFinite(updatedAt) || updatedAt <= 0) return false
+    return serverNow() - updatedAt <= ttl
+}
+
+function createEmptyStatus() {
+    return {
+        pc: null,
+        phone: null,
+        earphone: { pc: null, phone: null },
+        media: { pc: null, phone: null },
+        watch: null,
+        heart_rate: null
+    }
+}
+
+function byUpdatedAt(a, b) {
+    return (b?.updated_at || 0) - (a?.updated_at || 0)
+}
+
+const currentStatus = computed(() => {
+    const data = statusData.value.pc?.data
+    const exeName = data?.exe_name
+    if (!exeName) return null
+
+    const timeText = data.time_form_now || ''
+    const text = [timeText, exeName].filter(Boolean).join(' ').trim()
+    if (!text) return null
+
+    return { icon: 'pc', text }
 })
 
-// 状态与访问量互不依赖，进入页面时立即发起
-fetch('https://worker.hugstars.top/api/my_status').then(res => res.json()).then(data => {
-    if (data.code !== 0) return
-    status.value = data.data.time_form_now + ' ' + data.data.exe_name
-    earphone.value = data.data.earphone || null
-    media.value = data.data.media || null
-}).catch(() => { })
+const currentEarphone = computed(() => {
+    const entries = [
+        statusData.value.earphone?.pc,
+        statusData.value.earphone?.phone
+    ].filter(item => item?.data && Number.isFinite(Number(item.data.battery)))
+    entries.sort(byUpdatedAt)
+    return entries[0] || null
+})
+
+const currentMedia = computed(() => {
+    const entries = [
+        statusData.value.media?.pc,
+        statusData.value.media?.phone
+    ].filter(item => item?.data?.title && isFresh(item, MEDIA_TTL_MS))
+    entries.sort((a, b) => {
+        const playingDiff = Number(Boolean(b.data.playing)) - Number(Boolean(a.data.playing))
+        return playingDiff || byUpdatedAt(a, b)
+    })
+    return entries[0] || null
+})
+
+const currentMediaTitle = computed(() => {
+    const data = currentMedia.value?.data
+    if (!data) return ''
+    return [data.title, data.artist].filter(Boolean).join(' - ')
+})
+
+const phoneBattery = computed(() => {
+    const item = statusData.value.phone
+    const battery = Number(item?.data?.battery)
+    return isFresh(item, PHONE_TTL_MS) && Number.isFinite(battery) ? battery : null
+})
+
+const watchBattery = computed(() => {
+    const item = statusData.value.watch
+    const battery = Number(item?.data?.battery)
+    return isFresh(item, WATCH_TTL_MS) && Number.isFinite(battery) ? battery : null
+})
+
+const heartRate = computed(() => {
+    const item = statusData.value.heart_rate
+    if (!isFresh(item, HEART_RATE_TTL_MS)) return null
+    const bpm = Number(item?.data?.bpm)
+    return Number.isFinite(bpm) && bpm > 0 ? bpm : null
+})
+
+const hasStatusItems = computed(() => Boolean(
+    currentStatus.value ||
+    currentEarphone.value ||
+    currentMedia.value ||
+    phoneBattery.value !== null ||
+    watchBattery.value !== null ||
+    heartRate.value !== null
+))
+
+function normalizeStatusData(data) {
+    if (!data) return {}
+    const hasNewShape = ['pc', 'phone', 'earphone', 'media', 'watch', 'heart_rate']
+        .some(key => key in data)
+    if (hasNewShape && !('exe_name' in data)) {
+        return data
+    }
+
+    // 兼容旧的 /api/my_status 返回结构
+    const now = Date.now()
+    return {
+        now,
+        pc: data.exe_name
+            ? { data: { exe_name: data.exe_name, time_form_now: data.time_form_now }, updated_at: now }
+            : null,
+        phone: null,
+        earphone: {
+            pc: data.earphone ? { data: data.earphone, updated_at: now } : null,
+            phone: null
+        },
+        media: {
+            pc: data.media ? { data: data.media, updated_at: now } : null,
+            phone: null
+        },
+        watch: null,
+        heart_rate: null
+    }
+}
+
+function applyStatusData(data) {
+    const normalized = normalizeStatusData(data)
+    serverOffset = Number.isFinite(Number(normalized?.now))
+        ? Number(normalized.now) - Date.now()
+        : 0
+    statusData.value = {
+        pc: normalized?.pc || null,
+        phone: normalized?.phone || null,
+        earphone: {
+            pc: normalized?.earphone?.pc || null,
+            phone: normalized?.earphone?.phone || null
+        },
+        media: {
+            pc: normalized?.media?.pc || null,
+            phone: normalized?.media?.phone || null
+        },
+        watch: normalized?.watch || null,
+        heart_rate: normalized?.heart_rate || null
+    }
+}
+
+function loadStatus() {
+    if (statusLoading) return
+    statusLoading = true
+
+    fetch('https://worker.hugstars.top/api/my_status', { cache: 'no-store' })
+        .then(res => res.json())
+        .then(res => {
+            if (res.code !== 0) return
+            applyStatusData(res.data)
+        })
+        .catch(() => { })
+        .finally(() => {
+            statusLoading = false
+        })
+}
+
+async function updateMediaScroll() {
+    await nextTick()
+    const viewport = mediaViewportRef.value
+    const content = mediaContentRef.value
+    if (!viewport || !content || !currentMedia.value) {
+        mediaScrolling.value = false
+        return
+    }
+
+    const contentWidth = content.offsetWidth
+    const overflow = contentWidth - viewport.clientWidth > 1
+    mediaScrolling.value = overflow
+    mediaDuration.value = Math.max(8, Math.ceil(contentWidth / 36))
+}
+
+watch(currentMediaTitle, () => {
+    mediaScrolling.value = false
+    updateMediaScroll()
+})
+
+onMounted(() => {
+    loadStatus()
+    refreshTimer = window.setInterval(loadStatus, 60 * 1000)
+    window.addEventListener('resize', updateMediaScroll)
+})
+
+onBeforeUnmount(() => {
+    if (refreshTimer) window.clearInterval(refreshTimer)
+    window.removeEventListener('resize', updateMediaScroll)
+})
 </script>
 
 <style scoped>
@@ -122,91 +343,185 @@ fetch('https://worker.hugstars.top/api/my_status').then(res => res.json()).then(
     margin: 0;
 }
 
-.profile_title {
-    height: 20px;
-    line-height: 20px;
-    font-size: 13px;
-    color: var(--primary);
-    font-weight: 500;
-    margin: 0;
+.profile_chips_collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s ease;
 }
 
-.profile_earphone,
-.profile_media {
+.profile_chips_collapse.open {
+    grid-template-rows: 1fr;
+}
+
+.profile_chips_inner {
+    min-height: 0;
+    padding-top: 2px;
+    overflow: hidden;
+}
+
+.profile_chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.profile_chip {
     display: inline-flex;
     align-items: center;
-    align-self: center;
     justify-content: center;
     gap: 4px;
-    max-width: 100%;
+    min-width: 0;
+    max-width: min(100%, 208px);
     margin: 0;
     padding: 2px 8px;
     border-radius: 999px;
     background: var(--primary_light);
+    background: color-mix(in srgb, var(--primary_light) 60%, transparent);
     color: var(--primary);
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 13px;
+    line-height: 18px;
 }
 
-.profile_media.paused {
+.profile_chip.paused {
     opacity: 0.65;
 }
 
-.earphone_icon {
-    width: 14px;
-    height: 14px;
+.profile_chip :deep(.profile_chip_icon) {
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
+    color: inherit;
 }
 
-.earphone_text,
-.media_text {
+.heart_rate_chip :deep(.profile_chip_icon) {
+    transform: translateY(1px);
+}
+
+.profile_chip_text {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.media_icon {
-    width: 13px;
-    height: 13px;
+.media_viewport {
+    display: block;
+}
+
+.media_track {
+    display: inline-flex;
+    white-space: nowrap;
+    will-change: transform;
+}
+
+.media_track.scrolling {
+    animation: media_scroll var(--media-duration, 12s) linear infinite;
+}
+
+.media_track.scrolling .media_content {
+    padding-right: 24px;
+}
+
+.media_content {
     flex-shrink: 0;
+}
+
+@keyframes media_scroll {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .media_track.scrolling {
+        animation: none;
+    }
+
+    .media_content_clone {
+        display: none;
+    }
 }
 
 .menu_section {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 12px;
+    width: 100%;
 }
 
 .menu_item {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
-    border-radius: var(--radius_btn);
+    width: 100%;
+    padding: 6px;
+    border: 1px solid var(--border_card);
+    border-radius: var(--radius_card);
+    background: var(--bg_card);
+    box-shadow: var(--shadow_card);
     color: var(--text_secondary);
     text-decoration: none;
-    transition: all 0.25s;
     cursor: pointer;
-    border: 1px solid transparent;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .menu_item:hover {
+    border-color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border_card));
+    color: var(--primary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow_card_hover);
+}
+
+.menu_item:active {
+    transform: translateY(0);
+}
+
+.menu_icon_box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: var(--radius_btn);
     background: var(--primary_light);
     color: var(--primary);
-    border-color: var(--primary);
-    transform: translateX(4px);
 }
 
 .menu_icon {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
+}
+
+.menu_arrow {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    opacity: 0.45;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+.menu_item:hover .menu_arrow {
+    opacity: 1;
+    transform: translate(1px, -1px);
 }
 
 .menu_text {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 13px;
+    line-height: 18px;
     font-weight: 500;
     text-align: left;
 }
@@ -241,19 +556,36 @@ fetch('https://worker.hugstars.top/api/my_status').then(res => res.json()).then(
     }
 
     .menu_section {
-        align-items: center;
-        gap: 0;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
     }
 
     .menu_item {
-        padding: 8px 12px;
+        flex: 1;
+        min-width: 0;
+        padding: 6px;
+        gap: 8px;
     }
 
-    .menu_item svg,
-    .menu_item .menu_icon {
-        display: flex;
-        width: 18px;
-        height: 18px;
+    .menu_icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    .menu_icon_box {
+        width: 26px;
+        height: 26px;
+    }
+
+    .menu_text {
+        font-size: 12px;
+    }
+
+    .menu_arrow {
+        width: 13px;
+        height: 13px;
     }
 
     .menu_item:hover {
