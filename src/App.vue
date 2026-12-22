@@ -319,15 +319,15 @@ body {
     height: calc(100vh - 60px);
     height: calc(100vh - 60px - env(safe-area-inset-top, 0px));
     overflow-y: auto;
-    padding: 24px 16px;
-    transform: translateX(calc(-50% - 370px));
+    padding: 20px;
+    transform: translateX(calc(-50% - 380px));
 }
 
 .app_content {
     flex: 1;
-    margin-left: 260px;
-    padding: 20px;
-    padding-bottom: 80px;
+    min-width: 0;
+    margin-left: 240px;
+    padding: 20px 20px 80px 0;
 }
 
 .page_stage {
@@ -375,7 +375,7 @@ body {
     }
 
     .app_content {
-        margin-left: 20px;
+        margin-left: 0;
     }
 }
 
@@ -387,7 +387,7 @@ body {
     .app_sidebar {
         width: 100%;
         height: fit-content;
-        padding: 16px;
+        padding: 20px 20px 0;
     }
 
     .app_content {
