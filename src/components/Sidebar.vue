@@ -19,7 +19,7 @@
                             </p>
                             <p v-if="currentMedia" class="profile_chip"
                                 :class="{ paused: currentMedia.data.playing === false }" :title="currentMediaTitle">
-                                <DeviceIcon name="music" class="profile_chip_icon" />
+                                <DeviceIcon :name="currentMediaIcon" class="profile_chip_icon" />
                                 <span ref="mediaViewportRef" class="profile_chip_text media_viewport">
                                     <span class="media_track" :class="{ scrolling: mediaScrolling }"
                                         :style="{ '--media-duration': mediaDuration + 's' }">
@@ -36,10 +36,6 @@
                             <p v-if="watchBattery !== null" class="profile_chip">
                                 <DeviceIcon name="watch" class="profile_chip_icon" />
                                 <span class="profile_chip_text">手表 {{ watchBattery }}%</span>
-                            </p>
-                            <p v-if="heartRate !== null" class="profile_chip heart_rate_chip">
-                                <DeviceIcon name="heart" class="profile_chip_icon" />
-                                <span class="profile_chip_text">心率 {{ heartRate }}</span>
                             </p>
                         </div>
                     </div>
@@ -90,7 +86,6 @@ const mediaDuration = ref(12)
 const MEDIA_TTL_MS = 30 * 60 * 1000
 const PHONE_TTL_MS = 60 * 60 * 1000
 const WATCH_TTL_MS = 60 * 60 * 1000
-const HEART_RATE_TTL_MS = 30 * 60 * 1000
 
 let serverOffset = 0
 let statusLoading = false
@@ -112,8 +107,7 @@ function createEmptyStatus() {
         phone: null,
         earphone: { pc: null, phone: null },
         media: { pc: null, phone: null },
-        watch: null,
-        heart_rate: null
+        watch: null
     }
 }
 
@@ -154,6 +148,10 @@ const currentMedia = computed(() => {
     return entries[0] || null
 })
 
+const currentMediaIcon = computed(() =>
+    currentMedia.value?.data?.type === 'video' ? 'video' : 'music'
+)
+
 const currentMediaTitle = computed(() => {
     const data = currentMedia.value?.data
     if (!data) return ''
@@ -172,25 +170,17 @@ const watchBattery = computed(() => {
     return isFresh(item, WATCH_TTL_MS) && Number.isFinite(battery) ? battery : null
 })
 
-const heartRate = computed(() => {
-    const item = statusData.value.heart_rate
-    if (!isFresh(item, HEART_RATE_TTL_MS)) return null
-    const bpm = Number(item?.data?.bpm)
-    return Number.isFinite(bpm) && bpm > 0 ? bpm : null
-})
-
 const hasStatusItems = computed(() => Boolean(
     currentStatus.value ||
     currentEarphone.value ||
     currentMedia.value ||
     phoneBattery.value !== null ||
-    watchBattery.value !== null ||
-    heartRate.value !== null
+    watchBattery.value !== null
 ))
 
 function normalizeStatusData(data) {
     if (!data) return {}
-    const hasNewShape = ['pc', 'phone', 'earphone', 'media', 'watch', 'heart_rate']
+    const hasNewShape = ['pc', 'phone', 'earphone', 'media', 'watch']
         .some(key => key in data)
     if (hasNewShape && !('exe_name' in data)) {
         return data
@@ -212,8 +202,7 @@ function normalizeStatusData(data) {
             pc: data.media ? { data: data.media, updated_at: now } : null,
             phone: null
         },
-        watch: null,
-        heart_rate: null
+        watch: null
     }
 }
 
@@ -233,8 +222,7 @@ function applyStatusData(data) {
             pc: normalized?.media?.pc || null,
             phone: normalized?.media?.phone || null
         },
-        watch: normalized?.watch || null,
-        heart_rate: normalized?.heart_rate || null
+        watch: normalized?.watch || null
     }
 }
 
@@ -264,7 +252,11 @@ async function updateMediaScroll() {
     }
 
     const contentWidth = content.offsetWidth
-    const overflow = contentWidth - viewport.clientWidth > 1
+    const viewportStyle = window.getComputedStyle(viewport)
+    const horizontalPadding = (parseFloat(viewportStyle.paddingLeft) || 0) +
+        (parseFloat(viewportStyle.paddingRight) || 0)
+    // 视口带内边距时需扣除左右留白再判断文字是否溢出
+    const overflow = contentWidth - (viewport.clientWidth - horizontalPadding) > 1
     mediaScrolling.value = overflow
     mediaDuration.value = Math.max(8, Math.ceil(contentWidth / 36))
 }
@@ -375,10 +367,6 @@ onBeforeUnmount(() => {
     min-width: 0;
     max-width: min(100%, 208px);
     margin: 0;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--primary_light);
-    background: color-mix(in srgb, var(--primary_light) 60%, transparent);
     color: var(--primary);
     font-size: 13px;
     line-height: 18px;
@@ -395,12 +383,12 @@ onBeforeUnmount(() => {
     color: inherit;
 }
 
-.heart_rate_chip :deep(.profile_chip_icon) {
-    transform: translateY(1px);
-}
-
 .profile_chip_text {
     min-width: 0;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: var(--primary_light);
+    background: color-mix(in srgb, var(--primary_light) 60%, transparent);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
