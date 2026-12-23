@@ -112,14 +112,6 @@ function formatPastTime(diffMs) {
     return `${Math.floor(seconds / 31536000)}年前`
 }
 
-function flattenStatusItem(item) {
-    if (!item || typeof item !== 'object') return null
-    if (item.data && typeof item.data === 'object' && !Array.isArray(item.data)) {
-        return { ...item.data, updated_at: item.updated_at }
-    }
-    return item
-}
-
 function isFresh(item, ttl) {
     const updatedAt = Number(item?.updated_at)
     if (!Number.isFinite(updatedAt) || updatedAt <= 0) return false
@@ -221,66 +213,23 @@ const hasStatusItems = computed(() => Boolean(
     watchBattery.value !== null
 ))
 
-function normalizeStatusData(data) {
-    if (!data) return {}
-    const hasNewShape = ['pc', 'phone', 'earphone', 'media', 'watch']
-        .some(key => key in data)
-    if (hasNewShape && !('exe_name' in data)) {
-        return {
-            ...data,
-            pc: flattenStatusItem(data.pc),
-            phone: flattenStatusItem(data.phone),
-            earphone: {
-                pc: flattenStatusItem(data.earphone?.pc),
-                phone: flattenStatusItem(data.earphone?.phone)
-            },
-            media: {
-                pc: flattenStatusItem(data.media?.pc),
-                phone: flattenStatusItem(data.media?.phone)
-            },
-            watch: flattenStatusItem(data.watch)
-        }
-    }
-
-    // 兼容旧的 /api/my_status 返回结构
-    const now = Date.now()
-    return {
-        now,
-        pc: data.exe_name
-            ? { exe_name: data.exe_name, updated_at: now }
-            : null,
-        phone: null,
-        earphone: {
-            pc: data.earphone ? { ...data.earphone, updated_at: now } : null,
-            phone: null
-        },
-        media: {
-            pc: data.media ? { ...data.media, updated_at: now } : null,
-            phone: null
-        },
-        watch: null
-    }
-}
-
 function applyStatusData(data) {
-    const normalized = normalizeStatusData(data)
     const receivedAt = Date.now()
-    serverOffset = Number.isFinite(Number(normalized?.now))
-        ? Number(normalized.now) - receivedAt
-        : 0
+    const serverTime = Number(data?.now)
+    serverOffset = Number.isFinite(serverTime) ? serverTime - receivedAt : 0
     timeTick.value = receivedAt
     statusData.value = {
-        pc: normalized?.pc || null,
-        phone: normalized?.phone || null,
+        pc: data?.pc || null,
+        phone: data?.phone || null,
         earphone: {
-            pc: normalized?.earphone?.pc || null,
-            phone: normalized?.earphone?.phone || null
+            pc: data?.earphone?.pc || null,
+            phone: data?.earphone?.phone || null
         },
         media: {
-            pc: normalized?.media?.pc || null,
-            phone: normalized?.media?.phone || null
+            pc: data?.media?.pc || null,
+            phone: data?.media?.phone || null
         },
-        watch: normalized?.watch || null
+        watch: data?.watch || null
     }
 }
 
