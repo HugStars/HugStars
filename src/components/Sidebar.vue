@@ -15,10 +15,10 @@
                             </p>
                             <p v-if="currentEarphone" class="profile_chip">
                                 <DeviceIcon name="earphone" class="profile_chip_icon" />
-                                <span class="profile_chip_text">耳机 {{ currentEarphone.data.battery }}%</span>
+                                <span class="profile_chip_text">耳机 {{ currentEarphone.battery }}%</span>
                             </p>
                             <p v-if="currentMedia" class="profile_chip"
-                                :class="{ paused: currentMedia.data.playing === false }" :title="currentMediaTitle">
+                                :class="{ paused: currentMedia.playing === false }" :title="currentMediaTitle">
                                 <DeviceIcon :name="currentMediaIcon" class="profile_chip_icon" />
                                 <span ref="mediaViewportRef" class="profile_chip_text media_viewport">
                                     <span class="media_track" :class="{ scrolling: mediaScrolling }"
@@ -31,6 +31,10 @@
                             </p>
                             <p v-if="phoneBattery !== null" class="profile_chip">
                                 <DeviceIcon name="phone" class="profile_chip_icon" />
+                                <DeviceIcon v-if="phoneNetworkIcon" :name="phoneNetworkIcon"
+                                    class="profile_chip_icon profile_chip_status_icon" />
+                                <DeviceIcon v-if="phoneCharging" name="charging"
+                                    class="profile_chip_icon profile_chip_status_icon" />
                                 <span class="profile_chip_text">手机 {{ phoneBattery }}%</span>
                             </p>
                             <p v-if="watchBattery !== null" class="profile_chip">
@@ -78,11 +82,13 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DeviceIcon from './DeviceIcon.vue'
 
 const statusData = ref(createEmptyStatus())
+const timeTick = ref(Date.now())
 const mediaViewportRef = ref(null)
 const mediaContentRef = ref(null)
 const mediaScrolling = ref(false)
 const mediaDuration = ref(12)
 
+const PC_TIME_HIDE_MS = 5 * 60 * 1000
 const MEDIA_TTL_MS = 30 * 60 * 1000
 const PHONE_TTL_MS = 60 * 60 * 1000
 const WATCH_TTL_MS = 60 * 60 * 1000
@@ -90,9 +96,28 @@ const WATCH_TTL_MS = 60 * 60 * 1000
 let serverOffset = 0
 let statusLoading = false
 let refreshTimer = null
+let clockTimer = null
 
 function serverNow() {
-    return Date.now() + serverOffset
+    return timeTick.value + serverOffset
+}
+
+function formatPastTime(diffMs) {
+    const seconds = Math.floor(Math.max(0, diffMs) / 1000)
+    if (seconds < 60) return `${seconds}秒前`
+    if (seconds < 3600) return `${Math.floor(seconds / 60)}分钟前`
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)}小时前`
+    if (seconds < 2592000) return `${Math.floor(seconds / 86400)}天前`
+    if (seconds < 31536000) return `${Math.floor(seconds / 2592000)}个月前`
+    return `${Math.floor(seconds / 31536000)}年前`
+}
+
+function flattenStatusItem(item) {
+    if (!item || typeof item !== 'object') return null
+    if (item.data && typeof item.data === 'object' && !Array.isArray(item.data)) {
+        return { ...item.data, updated_at: item.updated_at }
+    }
+    return item
 }
 
 function isFresh(item, ttl) {
@@ -116,11 +141,15 @@ function byUpdatedAt(a, b) {
 }
 
 const currentStatus = computed(() => {
-    const data = statusData.value.pc?.data
-    const exeName = data?.exe_name
+    const pc = statusData.value.pc
+    const exeName = pc?.exe_name
     if (!exeName) return null
 
-    const timeText = data.time_form_now || ''
+    const updatedAt = Number(pc.updated_at)
+    const elapsed = Number.isFinite(updatedAt) && updatedAt > 0
+        ? Math.max(0, serverNow() - updatedAt)
+        : 0
+    const timeText = elapsed >= PC_TIME_HIDE_MS ? formatPastTime(elapsed) : ''
     const text = [timeText, exeName].filter(Boolean).join(' ').trim()
     if (!text) return null
 
@@ -131,7 +160,7 @@ const currentEarphone = computed(() => {
     const entries = [
         statusData.value.earphone?.pc,
         statusData.value.earphone?.phone
-    ].filter(item => item?.data && Number.isFinite(Number(item.data.battery)))
+    ].filter(item => item && Number.isFinite(Number(item.battery)))
     entries.sort(byUpdatedAt)
     return entries[0] || null
 })
@@ -140,33 +169,47 @@ const currentMedia = computed(() => {
     const entries = [
         statusData.value.media?.pc,
         statusData.value.media?.phone
-    ].filter(item => item?.data?.title && isFresh(item, MEDIA_TTL_MS))
+    ].filter(item => item?.title && isFresh(item, MEDIA_TTL_MS))
     entries.sort((a, b) => {
-        const playingDiff = Number(Boolean(b.data.playing)) - Number(Boolean(a.data.playing))
+        const playingDiff = Number(Boolean(b.playing)) - Number(Boolean(a.playing))
         return playingDiff || byUpdatedAt(a, b)
     })
     return entries[0] || null
 })
 
 const currentMediaIcon = computed(() =>
-    currentMedia.value?.data?.type === 'video' ? 'video' : 'music'
+    currentMedia.value?.type === 'video' ? 'video' : 'music'
 )
 
 const currentMediaTitle = computed(() => {
-    const data = currentMedia.value?.data
+    const data = currentMedia.value
     if (!data) return ''
     return [data.title, data.artist].filter(Boolean).join(' - ')
 })
 
-const phoneBattery = computed(() => {
+const currentPhone = computed(() => {
     const item = statusData.value.phone
-    const battery = Number(item?.data?.battery)
-    return isFresh(item, PHONE_TTL_MS) && Number.isFinite(battery) ? battery : null
+    return isFresh(item, PHONE_TTL_MS) ? item : null
 })
+
+const phoneBattery = computed(() => {
+    const battery = Number(currentPhone.value?.battery)
+    return Number.isFinite(battery) ? battery : null
+})
+
+const phoneNetworkIcon = computed(() => {
+    const type = currentPhone.value?.network?.type
+    if (type === 'wifi') return 'wifi'
+    if (type === 'cellular') return 'cellular'
+    if (type === 'ethernet') return 'ethernet'
+    return null
+})
+
+const phoneCharging = computed(() => currentPhone.value?.charging === true)
 
 const watchBattery = computed(() => {
     const item = statusData.value.watch
-    const battery = Number(item?.data?.battery)
+    const battery = Number(item?.battery)
     return isFresh(item, WATCH_TTL_MS) && Number.isFinite(battery) ? battery : null
 })
 
@@ -183,7 +226,20 @@ function normalizeStatusData(data) {
     const hasNewShape = ['pc', 'phone', 'earphone', 'media', 'watch']
         .some(key => key in data)
     if (hasNewShape && !('exe_name' in data)) {
-        return data
+        return {
+            ...data,
+            pc: flattenStatusItem(data.pc),
+            phone: flattenStatusItem(data.phone),
+            earphone: {
+                pc: flattenStatusItem(data.earphone?.pc),
+                phone: flattenStatusItem(data.earphone?.phone)
+            },
+            media: {
+                pc: flattenStatusItem(data.media?.pc),
+                phone: flattenStatusItem(data.media?.phone)
+            },
+            watch: flattenStatusItem(data.watch)
+        }
     }
 
     // 兼容旧的 /api/my_status 返回结构
@@ -191,15 +247,15 @@ function normalizeStatusData(data) {
     return {
         now,
         pc: data.exe_name
-            ? { data: { exe_name: data.exe_name, time_form_now: data.time_form_now }, updated_at: now }
+            ? { exe_name: data.exe_name, updated_at: now }
             : null,
         phone: null,
         earphone: {
-            pc: data.earphone ? { data: data.earphone, updated_at: now } : null,
+            pc: data.earphone ? { ...data.earphone, updated_at: now } : null,
             phone: null
         },
         media: {
-            pc: data.media ? { data: data.media, updated_at: now } : null,
+            pc: data.media ? { ...data.media, updated_at: now } : null,
             phone: null
         },
         watch: null
@@ -208,9 +264,11 @@ function normalizeStatusData(data) {
 
 function applyStatusData(data) {
     const normalized = normalizeStatusData(data)
+    const receivedAt = Date.now()
     serverOffset = Number.isFinite(Number(normalized?.now))
-        ? Number(normalized.now) - Date.now()
+        ? Number(normalized.now) - receivedAt
         : 0
+    timeTick.value = receivedAt
     statusData.value = {
         pc: normalized?.pc || null,
         phone: normalized?.phone || null,
@@ -269,11 +327,15 @@ watch(currentMediaTitle, () => {
 onMounted(() => {
     loadStatus()
     refreshTimer = window.setInterval(loadStatus, 60 * 1000)
+    clockTimer = window.setInterval(() => {
+        timeTick.value = Date.now()
+    }, 30 * 1000)
     window.addEventListener('resize', updateMediaScroll)
 })
 
 onBeforeUnmount(() => {
     if (refreshTimer) window.clearInterval(refreshTimer)
+    if (clockTimer) window.clearInterval(clockTimer)
     window.removeEventListener('resize', updateMediaScroll)
 })
 </script>
@@ -381,6 +443,12 @@ onBeforeUnmount(() => {
     height: 16px;
     flex-shrink: 0;
     color: inherit;
+}
+
+.profile_chip :deep(.profile_chip_status_icon) {
+    width: 14px;
+    height: 14px;
+    opacity: 0.85;
 }
 
 .profile_chip_text {
