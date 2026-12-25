@@ -30,13 +30,17 @@
                                 </span>
                             </p>
                             <p v-if="phoneBattery !== null" class="profile_chip">
-                                <DeviceIcon name="phone" class="profile_chip_icon" />
-                                <DeviceIcon v-if="phoneNetworkIcon" :name="phoneNetworkIcon"
-                                    class="profile_chip_icon profile_chip_status_icon" />
-                                <DeviceIcon v-if="phoneCharging" name="charging"
-                                    class="profile_chip_icon profile_chip_status_icon" />
+                                <PhoneStatusIcon :network="phoneNetworkType" :charging="phoneCharging"
+                                    class="profile_chip_icon" />
                                 <span class="profile_chip_text">手机 {{ phoneBattery }}%</span>
                             </p>
+                            <a v-if="phoneLocation" class="profile_chip profile_location"
+                                :href="phoneLocation.url" target="_blank" rel="noopener noreferrer"
+                                :title="`点击在高德地图查看 ${phoneLocation.lat}, ${phoneLocation.lng}`">
+                                <DeviceIcon name="location" class="profile_chip_icon" />
+                                <span class="profile_chip_text">经纬度 {{ phoneLocation.lat }},
+                                    {{ phoneLocation.lng }}</span>
+                            </a>
                             <p v-if="watchBattery !== null" class="profile_chip">
                                 <DeviceIcon name="watch" class="profile_chip_icon" />
                                 <span class="profile_chip_text">手表 {{ watchBattery }}%</span>
@@ -80,6 +84,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DeviceIcon from './DeviceIcon.vue'
+import PhoneStatusIcon from './PhoneStatusIcon.vue'
 
 const statusData = ref(createEmptyStatus())
 const timeTick = ref(Date.now())
@@ -189,15 +194,30 @@ const phoneBattery = computed(() => {
     return Number.isFinite(battery) ? battery : null
 })
 
-const phoneNetworkIcon = computed(() => {
+const phoneNetworkType = computed(() => {
     const type = currentPhone.value?.network?.type
-    if (type === 'wifi') return 'wifi'
-    if (type === 'cellular') return 'cellular'
-    if (type === 'ethernet') return 'ethernet'
-    return null
+    if (type === 'wifi' || type === 'cellular' || type === 'ethernet') return type
+    return ''
 })
 
 const phoneCharging = computed(() => currentPhone.value?.charging === true)
+
+const phoneLocation = computed(() => {
+    const location = currentPhone.value?.location
+    if (!location || typeof location !== 'object') return null
+    const latitude = Number(location.latitude)
+    const longitude = Number(location.longitude)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null
+    const [mapLat, mapLng] = location.provider === 'gps'
+        ? wgs84ToGcj02(latitude, longitude)
+        : [latitude, longitude]
+    const lat = latitude.toFixed(4)
+    const lng = longitude.toFixed(4)
+    const url = `https://ditu.amap.com/regeo?lng=${mapLng}&lat=${mapLat}`
+        + `&name=${encodeURIComponent('当前定位')}`
+    return { lat, lng, url }
+})
 
 const watchBattery = computed(() => {
     const item = statusData.value.watch
@@ -210,8 +230,53 @@ const hasStatusItems = computed(() => Boolean(
     currentEarphone.value ||
     currentMedia.value ||
     phoneBattery.value !== null ||
+    phoneLocation.value ||
     watchBattery.value !== null
 ))
+
+/** 判断坐标是否位于中国境外 */
+function outOfChina(latitude, longitude) {
+    return longitude < 72.004 || longitude > 137.8347 || latitude < 0.8293 || latitude > 55.8271
+}
+
+/** 计算 GCJ02 纬度偏移量 */
+function transformLat(x, y) {
+    let ret = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x))
+    ret += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3
+    ret += (20 * Math.sin(y * Math.PI) + 40 * Math.sin(y / 3 * Math.PI)) * 2 / 3
+    ret += (160 * Math.sin(y / 12 * Math.PI) + 320 * Math.sin(y * Math.PI / 30)) * 2 / 3
+    return ret
+}
+
+/** 计算 GCJ02 经度偏移量 */
+function transformLng(x, y) {
+    let ret = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x))
+    ret += (20 * Math.sin(6 * x * Math.PI) + 20 * Math.sin(2 * x * Math.PI)) * 2 / 3
+    ret += (20 * Math.sin(x * Math.PI) + 40 * Math.sin(x / 3 * Math.PI)) * 2 / 3
+    ret += (150 * Math.sin(x / 12 * Math.PI) + 300 * Math.sin(x / 30 * Math.PI)) * 2 / 3
+    return ret
+}
+
+/**
+ * WGS84 坐标转换为高德 GCJ02 坐标
+ * @param {number} latitude 纬度
+ * @param {number} longitude 经度
+ * @returns {[number, number]} [纬度, 经度]
+ */
+function wgs84ToGcj02(latitude, longitude) {
+    if (outOfChina(latitude, longitude)) return [latitude, longitude]
+    const a = 6378245.0
+    const ee = 0.00669342162296594323
+    let dLat = transformLat(longitude - 105, latitude - 35)
+    let dLng = transformLng(longitude - 105, latitude - 35)
+    const radLat = latitude / 180 * Math.PI
+    let magic = Math.sin(radLat)
+    magic = 1 - ee * magic * magic
+    const sqrtMagic = Math.sqrt(magic)
+    dLat = (dLat * 180) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI)
+    dLng = (dLng * 180) / (a / sqrtMagic * Math.cos(radLat) * Math.PI)
+    return [latitude + dLat, longitude + dLng]
+}
 
 function applyStatusData(data) {
     const receivedAt = Date.now()
@@ -387,17 +452,21 @@ onBeforeUnmount(() => {
     opacity: 0.65;
 }
 
+.profile_location {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.profile_location:hover .profile_chip_text {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .profile_chip :deep(.profile_chip_icon) {
     width: 16px;
     height: 16px;
     flex-shrink: 0;
     color: inherit;
-}
-
-.profile_chip :deep(.profile_chip_status_icon) {
-    width: 14px;
-    height: 14px;
-    opacity: 0.85;
 }
 
 .profile_chip_text {
