@@ -1,10 +1,8 @@
 export const projectList = [
     {
         name: 'WashUI',
-        link: '',
+        link: 'https://ui.hugstars.top',
         github: 'https://github.com/HugStars/WashUI',
-        npm: 'wash-ui',
-        npmSince: '2026-11-01',
         subtitle: 'Vue 3 设计系统',
         info: 'WashUI 前端设计系统：设计变量、Vue 组件、布局、Toast、路由与工具。'
     },
@@ -22,7 +20,14 @@ export const projectList = [
         link: 'https://keyboard.hugstars.top',
         github: 'https://github.com/HugStars/Web_Keyboard',
         subtitle: '局域网内的虚拟键盘',
-        info: '通过浏览器控制局域网内指定的电脑'
+        info: '用手机或局域网内任意设备的浏览器，远程控制电脑的屏幕、鼠标与虚拟键盘；原生 Rust 单文件，轻量免安装。'
+    },
+    {
+        name: 'PhoneStatusProbe',
+        link: 'https://phonestatus.hugstars.top',
+        github: 'https://github.com/HugStars/PhoneStatusProbe',
+        subtitle: '手机状态探测',
+        info: '一个轻量的 Android 状态采集与上传应用，按需读取电量、网络、位置、媒体等状态并发送到自定义接口，无需 Root。'
     },
     {
         name: 'Web OfflineTransfer',
